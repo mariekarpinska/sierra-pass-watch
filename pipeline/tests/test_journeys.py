@@ -17,6 +17,7 @@ from pipeline.build_journeys import (
     leg_anchor_miles,
     routes_for,
     towns_along,
+    travelled_roads,
     unique_towns,
 )
 from pipeline.routes import ROUTES
@@ -83,6 +84,23 @@ class TestSelection:
 
     def test_a_road_without_a_polyline_gets_no_driven_ranges(self) -> None:
         assert driven_bins([[-120.5, 39.3], [-120.3, 39.3]], ["SPUR"], geometry_for=lambda road: []) == {}
+
+    def test_a_connector_is_found_even_when_no_stop_is_near_it(self) -> None:
+        # The drive runs ~10.7 mi straight down a road far from every stop
+        # (June Lake and Mammoth Lakes sit ~100 mi south of the fake line).
+        # The drive geometry alone must surface the road: this is the SR-49
+        # case, where a connector carries the drive between two highways and
+        # no journey stop sits anywhere near it.
+        fake = lambda road: LINE if road == "US-395" else []  # noqa: E731
+        via = travelled_roads(LINE, ["june-lake", "mammoth-lakes"], unique_towns(), geometry_for=fake)
+        assert "US-395" in via
+
+    def test_a_barely_touched_road_is_not_a_connector(self) -> None:
+        # A drive crossing the road for ~1 mi stays under MIN_CONNECTOR_MILES.
+        fake = lambda road: LINE if road == "US-395" else []  # noqa: E731
+        crossing = [[-120.41, 39.3], [-120.4, 39.3]]
+        via = travelled_roads(crossing, ["june-lake", "mammoth-lakes"], unique_towns(), geometry_for=fake)
+        assert "US-395" not in via
 
     def test_routes_for_names_the_highways_in_travel_order(self) -> None:
         # The classic crossing: I-80 to Truckee, SR-89 down the west shore,
