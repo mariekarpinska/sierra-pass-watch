@@ -6,9 +6,11 @@ from pipeline.backfill import (
     _closest_archive_hour,
     _parse_datetime,
     crash_row,
+    remeasured_rows,
     weather_events_for_segment,
 )
 from pipeline.database import ROAD_EVENT_COLUMNS
+from pipeline.polylines import measure_for
 from pipeline.sources.openmeteo import WeatherReading
 
 
@@ -123,6 +125,36 @@ class TestParseDatetime:
     def test_rejects_garbage(self) -> None:
         assert _parse_datetime({"CRASH_DATE_TIME": "soon"}) is None
         assert _parse_datetime({}) is None
+
+
+class TestRemeasuredRows:
+    # A point on I-80 near Donner Summit; its measure on the committed
+    # polyline is whatever measure_for says today, so the tests exercise the
+    # change-detection around it, not the projection itself.
+    LAT, LON = 39.3163, -120.3208
+    CURRENT = measure_for("I-80", 39.3163, -120.3208)
+
+    def _row(self, **overrides) -> dict:
+        row = {"key": "9001", "route_id": "I-80", "lat": self.LAT,
+               "lon": self.LON, "measure_mi": self.CURRENT}
+        row.update(overrides)
+        return row
+
+    def test_a_row_already_on_the_current_axis_is_untouched(self) -> None:
+        assert remeasured_rows([self._row()]) == []
+
+    def test_a_stale_measure_is_replaced_with_the_current_one(self) -> None:
+        changed = remeasured_rows([self._row(measure_mi=1.0)])
+        assert changed == [{"key": "9001", "measure_mi": self.CURRENT}]
+
+    def test_a_point_now_off_the_line_loses_its_measure(self) -> None:
+        # Same road text, but the point sits miles from the polyline: the new
+        # axis gives it no measure, so the stale one must be cleared.
+        changed = remeasured_rows([self._row(lat=38.5, lon=-121.5, measure_mi=12.0)])
+        assert changed == [{"key": "9001", "measure_mi": None}]
+
+    def test_rows_without_coordinates_are_skipped(self) -> None:
+        assert remeasured_rows([self._row(lat=None, lon=None)]) == []
 
 
 class TestWeatherEvents:

@@ -156,6 +156,45 @@ def update_incident_weather(conn: psycopg.Connection, incident_id: str, weather:
         )
 
 
+# --- re-linear-referencing after a polyline rebuild ----------------------------
+
+# The tables that store a measure_mi computed from the route polylines, with
+# the natural key that addresses a row. A fixed allowlist because table and
+# column names cannot be SQL parameters.
+MEASURED_TABLES = {
+    "crashes": "case_id",
+    "incidents": "incident_id",
+    "alerts": "alert_id",
+}
+
+
+def rows_to_remeasure(conn: psycopg.Connection, table: str) -> list[dict]:
+    """Every row of a measured table with the fields a re-projection needs."""
+    key = MEASURED_TABLES[table]
+    with conn.cursor() as cur:
+        cur.execute(f"select {key}, route_id, lat, lon, measure_mi from {table}")
+        return [
+            {"key": r[0], "route_id": r[1], "lat": r[2], "lon": r[3], "measure_mi": r[4]}
+            for r in cur.fetchall()
+        ]
+
+
+def update_measures(conn: psycopg.Connection, table: str, rows: list[dict]) -> int:
+    """Write new measure_mi values for the given rows. Caller commits.
+
+    ``rows`` carry ``key`` (the table's natural key) and ``measure_mi``.
+    """
+    if not rows:
+        return 0
+    key = MEASURED_TABLES[table]
+    with conn.cursor() as cur:
+        cur.executemany(
+            f"update {table} set measure_mi = %(measure_mi)s where {key} = %(key)s",
+            rows,
+        )
+        return cur.rowcount if cur.rowcount >= 0 else len(rows)
+
+
 def load_alert_state(conn: psycopg.Connection) -> dict:
     """The alert producer's last-known state (key → value), for change detection."""
     with conn.cursor() as cur:
