@@ -22,7 +22,9 @@ flowchart LR
   [ADR-0012](adr/0012-direct-poll-ingestion.md)).
 - **Transformation** is dbt: staging views over bronze, then the marts the API
   queries. Crashes key on a per-mile bin, weather on anchor towns
-  ([ADR-0007](adr/0007-spatial-model-per-mile-bins.md)). See
+  ([ADR-0007](adr/0007-spatial-model-per-mile-bins.md)), and route
+  polylines span the roads journeys actually drive
+  ([ADR-0013](adr/0013-full-drive-coverage.md)). See
   [warehouse.md](warehouse.md) for the mart lineage and grain.
 - **The backend** is a FastAPI app; response models translate snake_case Python
   to the camelCase wire contract in one base class
