@@ -28,7 +28,13 @@ _COORDS_FILE = Path(__file__).parent / "data" / "sierra_nevada_coords.json"
 #   road_no  : Caltrans road number (closure lookups)
 #   seasonal : True if the pass closes seasonally
 #   note     : short context shown in the UI
-#   towns    : ordered (name, lat, lon) forecast waypoints along the route
+#   towns    : ordered (name, lat, lon) forecast waypoints along the route.
+#              The route's polyline is built through them in order
+#              (build_polylines.py), so the first and last town bound the
+#              measure axis - and with it all crash and weather coverage on
+#              that road. A road driven beyond its outermost towns shows no
+#              history there, so the list must span every stretch journeys
+#              actually drive.
 # ---------------------------------------------------------------------------
 ROUTES: list[dict] = [
     {"id": "I-80", "name": "Donner Pass", "road_no": "80", "seasonal": False,
@@ -51,19 +57,19 @@ ROUTES: list[dict] = [
      "towns": [("Jackson", 38.3489, -120.7741), ("Kirkwood", 38.6868, -120.0657), ("Carson Pass", 38.6940, -119.9842)]},
     {"id": "SR-4", "name": "Ebbetts Pass", "road_no": "4", "seasonal": True,
      "note": "~8,730 ft · narrow & seasonal",
-     "towns": [("Arnold", 38.2552, -120.3502), ("Bear Valley", 38.4602, -120.0419), ("Ebbetts Pass", 38.5466, -119.8085)]},
+     "towns": [("Angels Camp", 38.0696, -120.5405), ("Arnold", 38.2552, -120.3502), ("Bear Valley", 38.4602, -120.0419), ("Ebbetts Pass", 38.5466, -119.8085)]},
     {"id": "SR-108", "name": "Sonora Pass", "road_no": "108", "seasonal": True,
      "note": "~9,620 ft · seasonal",
      "towns": [("Sonora", 37.9841, -120.3822), ("Pinecrest", 38.1929, -119.9876), ("Sonora Pass", 38.3283, -119.6360)]},
     {"id": "SR-120", "name": "Tioga Pass", "road_no": "120", "seasonal": True,
      "note": "~9,945 ft · highest pass · through Yosemite · closed ~Nov–May",
-     "towns": [("Groveland", 37.8377, -120.2266), ("Tuolumne Meadows", 37.8736, -119.3500), ("Tioga Pass", 37.9105, -119.2573), ("Lee Vining", 37.9558, -119.1188)]},
+     "towns": [("Chinese Camp", 37.8715, -120.4323), ("Groveland", 37.8377, -120.2266), ("Tuolumne Meadows", 37.8736, -119.3500), ("Tioga Pass", 37.9105, -119.2573), ("Lee Vining", 37.9558, -119.1188)]},
     {"id": "SR-178", "name": "Walker Pass", "road_no": "178", "seasonal": False,
      "note": "~5,250 ft · only paved crossing in the southern Sierra",
      "towns": [("Lake Isabella", 35.6188, -118.4729), ("Walker Pass", 35.6597, -118.0290), ("Ridgecrest", 35.6225, -117.6709)]},
     {"id": "SR-49", "name": "Golden Chain Highway", "road_no": "49", "seasonal": False,
      "note": "Western Gold Country foothills",
-     "towns": [("Grass Valley", 39.2188, -121.0608), ("Auburn", 38.8966, -121.0769), ("Sonora", 37.9841, -120.3822), ("Mariposa", 37.4849, -119.9663)]},
+     "towns": [("Grass Valley", 39.2188, -121.0608), ("Auburn", 38.8966, -121.0769), ("Placerville", 38.7296, -120.7985), ("Jackson", 38.3489, -120.7741), ("Angels Camp", 38.0696, -120.5405), ("Sonora", 37.9841, -120.3822), ("Mariposa", 37.4849, -119.9663)]},
     {"id": "SR-89", "name": "Truckee ↔ Monitor Pass", "road_no": "89", "seasonal": True,
      "note": "Links Truckee & Tahoe to Monitor Pass (~8,310 ft) & Markleeville",
      "towns": [("Truckee", 39.3280, -120.1833), ("Tahoe City", 39.1658, -120.1428), ("Markleeville", 38.6952, -119.7782), ("Monitor Pass", 38.6730, -119.6190)]},
@@ -84,7 +90,7 @@ ROUTES: list[dict] = [
      "towns": [("Mariposa", 37.4849, -119.9663), ("El Portal", 37.6757, -119.7831)]},
     {"id": "SR-41", "name": "Yosemite via Wawona", "road_no": "41", "seasonal": False,
      "note": "South entrance from Fresno",
-     "towns": [("Oakhurst", 37.3277, -119.6493), ("Wawona", 37.5377, -119.6566)]},
+     "towns": [("Oakhurst", 37.3277, -119.6493), ("Wawona", 37.5377, -119.6566), ("Yosemite Valley", 37.7482, -119.5869)]},
     {"id": "SR-180", "name": "Kings Canyon", "road_no": "180", "seasonal": True,
      "note": "Into Kings Canyon (Cedar Grove seasonal)",
      "towns": [("Grant Grove", 36.7409, -118.9618), ("Cedar Grove", 36.7944, -118.6840)]},
@@ -135,12 +141,14 @@ TOWN_ELEVATIONS_FT: dict[str, int] = {
     "jackson": 1224,
     "kirkwood": 7808,
     "carson-pass": 8442,
+    "angels-camp": 1411,
     "arnold": 4029,
     "bear-valley": 7067,
     "ebbetts-pass": 8658,
     "sonora": 1804,
     "pinecrest": 5564,
     "sonora-pass": 9646,
+    "chinese-camp": 1270,
     "groveland": 2923,
     "tuolumne-meadows": 8612,
     "tioga-pass": 9944,
@@ -160,6 +168,7 @@ TOWN_ELEVATIONS_FT: dict[str, int] = {
     "el-portal": 2021,
     "oakhurst": 2283,
     "wawona": 3996,
+    "yosemite-valley": 4012,
     "grant-grove": 6578,
     "cedar-grove": 4613,
     "three-rivers": 951,

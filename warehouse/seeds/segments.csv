@@ -15,12 +15,14 @@ SR-70:quincy,Quincy,SR-70,39.9368,-120.9456
 SR-88:jackson,Jackson,SR-88,38.3489,-120.7741
 SR-88:kirkwood,Kirkwood,SR-88,38.6868,-120.0657
 SR-88:carson-pass,Carson Pass,SR-88,38.694,-119.9842
+SR-4:angels-camp,Angels Camp,SR-4,38.0696,-120.5405
 SR-4:arnold,Arnold,SR-4,38.2552,-120.3502
 SR-4:bear-valley,Bear Valley,SR-4,38.4602,-120.0419
 SR-4:ebbetts-pass,Ebbetts Pass,SR-4,38.5466,-119.8085
 SR-108:sonora,Sonora,SR-108,37.9841,-120.3822
 SR-108:pinecrest,Pinecrest,SR-108,38.1929,-119.9876
 SR-108:sonora-pass,Sonora Pass,SR-108,38.3283,-119.636
+SR-120:chinese-camp,Chinese Camp,SR-120,37.8715,-120.4323
 SR-120:groveland,Groveland,SR-120,37.8377,-120.2266
 SR-120:tuolumne-meadows,Tuolumne Meadows,SR-120,37.8736,-119.35
 SR-120:tioga-pass,Tioga Pass,SR-120,37.9105,-119.2573
@@ -30,6 +32,9 @@ SR-178:walker-pass,Walker Pass,SR-178,35.6597,-118.029
 SR-178:ridgecrest,Ridgecrest,SR-178,35.6225,-117.6709
 SR-49:grass-valley,Grass Valley,SR-49,39.2188,-121.0608
 SR-49:auburn,Auburn,SR-49,38.8966,-121.0769
+SR-49:placerville,Placerville,SR-49,38.7296,-120.7985
+SR-49:jackson,Jackson,SR-49,38.3489,-120.7741
+SR-49:angels-camp,Angels Camp,SR-49,38.0696,-120.5405
 SR-49:sonora,Sonora,SR-49,37.9841,-120.3822
 SR-49:mariposa,Mariposa,SR-49,37.4849,-119.9663
 SR-89:truckee,Truckee,SR-89,39.328,-120.1833
@@ -47,6 +52,7 @@ SR-140:mariposa,Mariposa,SR-140,37.4849,-119.9663
 SR-140:el-portal,El Portal,SR-140,37.6757,-119.7831
 SR-41:oakhurst,Oakhurst,SR-41,37.3277,-119.6493
 SR-41:wawona,Wawona,SR-41,37.5377,-119.6566
+SR-41:yosemite-valley,Yosemite Valley,SR-41,37.7482,-119.5869
 SR-180:grant-grove,Grant Grove,SR-180,36.7409,-118.9618
 SR-180:cedar-grove,Cedar Grove,SR-180,36.7944,-118.684
 SR-198:three-rivers,Three Rivers,SR-198,36.4386,-118.902

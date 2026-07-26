@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from pipeline.build_journeys import (
+    MIN_CONNECTOR_MILES,
     driven_bins,
     leg_anchor_miles,
     routes_for,
@@ -156,6 +157,23 @@ class TestCommittedFile:
         entry = self.data["journeys"]["june-lake|mammoth-lakes"]
         assert "US-395" in entry["routes"]
         assert entry["driven"].get("US-395"), "the US-395 miles must be drawable"
+
+    def test_coverage_spans_the_driven_miles_for_arnold_to_wawona(self) -> None:
+        # Issue #10: this ~119-mile drive had crash coverage on ~37 miles,
+        # and SR-49, which carries it between SR-4 and SR-120, was not listed
+        # as a travelled road at all. Exact bins move when OSRM geometry is
+        # rebuilt, so the bounds are loose on purpose.
+        entry = self.data["journeys"]["arnold|wawona"]
+        assert "SR-49" in entry["routes"]
+        sr49 = sum(hi - lo + 1 for lo, hi in entry["driven"]["SR-49"])
+        assert sr49 >= MIN_CONNECTOR_MILES
+        # Angels Camp to Arnold is ~20 road miles of SR-4 the drive covers.
+        sr4 = sum(hi - lo + 1 for lo, hi in entry["driven"]["SR-4"])
+        assert sr4 >= 15
+        covered = sum(
+            hi - lo + 1 for ranges in entry["driven"].values() for lo, hi in ranges
+        )
+        assert covered >= 0.8 * entry["miles"]
 
     def test_anchors_sit_on_travelled_roads_at_sane_miles(self) -> None:
         # Every anchor measure belongs to a road the journey names and a stop
