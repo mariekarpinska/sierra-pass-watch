@@ -13,10 +13,12 @@ import json
 from pathlib import Path
 
 from pipeline.build_journeys import (
+    MIN_CONNECTOR_MILES,
     driven_bins,
     leg_anchor_miles,
     routes_for,
     towns_along,
+    travelled_roads,
     unique_towns,
 )
 from pipeline.routes import ROUTES
@@ -84,6 +86,23 @@ class TestSelection:
     def test_a_road_without_a_polyline_gets_no_driven_ranges(self) -> None:
         assert driven_bins([[-120.5, 39.3], [-120.3, 39.3]], ["SPUR"], geometry_for=lambda road: []) == {}
 
+    def test_a_connector_is_found_even_when_no_stop_is_near_it(self) -> None:
+        # The drive runs ~10.7 mi straight down a road far from every stop
+        # (June Lake and Mammoth Lakes sit ~100 mi south of the fake line).
+        # The drive geometry alone must surface the road: this is the SR-49
+        # case, where a connector carries the drive between two highways and
+        # no journey stop sits anywhere near it.
+        fake = lambda road: LINE if road == "US-395" else []  # noqa: E731
+        via = travelled_roads(LINE, ["june-lake", "mammoth-lakes"], unique_towns(), geometry_for=fake)
+        assert "US-395" in via
+
+    def test_a_barely_touched_road_is_not_a_connector(self) -> None:
+        # A drive crossing the road for ~1 mi stays under MIN_CONNECTOR_MILES.
+        fake = lambda road: LINE if road == "US-395" else []  # noqa: E731
+        crossing = [[-120.41, 39.3], [-120.4, 39.3]]
+        via = travelled_roads(crossing, ["june-lake", "mammoth-lakes"], unique_towns(), geometry_for=fake)
+        assert "US-395" not in via
+
     def test_routes_for_names_the_highways_in_travel_order(self) -> None:
         # The classic crossing: I-80 to Truckee, SR-89 down the west shore,
         # US-50 into South Lake Tahoe. Tahoe City sits on two roads (SR-28 and
@@ -138,6 +157,23 @@ class TestCommittedFile:
         entry = self.data["journeys"]["june-lake|mammoth-lakes"]
         assert "US-395" in entry["routes"]
         assert entry["driven"].get("US-395"), "the US-395 miles must be drawable"
+
+    def test_coverage_spans_the_driven_miles_for_arnold_to_wawona(self) -> None:
+        # Issue #10: this ~119-mile drive had crash coverage on ~37 miles,
+        # and SR-49, which carries it between SR-4 and SR-120, was not listed
+        # as a travelled road at all. Exact bins move when OSRM geometry is
+        # rebuilt, so the bounds are loose on purpose.
+        entry = self.data["journeys"]["arnold|wawona"]
+        assert "SR-49" in entry["routes"]
+        sr49 = sum(hi - lo + 1 for lo, hi in entry["driven"]["SR-49"])
+        assert sr49 >= MIN_CONNECTOR_MILES
+        # Angels Camp to Arnold is ~20 road miles of SR-4 the drive covers.
+        sr4 = sum(hi - lo + 1 for lo, hi in entry["driven"]["SR-4"])
+        assert sr4 >= 15
+        covered = sum(
+            hi - lo + 1 for ranges in entry["driven"].values() for lo, hi in ranges
+        )
+        assert covered >= 0.8 * entry["miles"]
 
     def test_anchors_sit_on_travelled_roads_at_sane_miles(self) -> None:
         # Every anchor measure belongs to a road the journey names and a stop

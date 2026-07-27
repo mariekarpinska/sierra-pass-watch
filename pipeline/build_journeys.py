@@ -251,6 +251,45 @@ def driven_bins(
 # mile or two two highways share at an interchange.
 MIN_CONNECTOR_MILES = 5
 
+# The coarse near test below thins each line to about this many points and
+# compares them point to point, so its threshold carries slack for the miles
+# between kept points. Erring wide is deliberate: a false yes only costs
+# driven_bins time, a false no drops a road the drive genuinely follows.
+_NEAR_PREFILTER_POINTS = 150
+_NEAR_PREFILTER_MILES = ON_ROUTE_MILES + 2.5
+# Degrees per mile of longitude at Sierra latitudes - the generous conversion
+# (latitude degrees are longer), so the test in degrees never under-reaches.
+_DEG_PER_MILE = 1 / 54.0
+
+
+def _drive_comes_near(drive: list[list[float]], geometry: list[list[float]]) -> bool:
+    """Does the drive pass anywhere near this road's polyline?
+
+    A cheap yes/no that culls far-off highways before the mile-by-mile
+    driven_bins test. Bounding boxes first (most pairs stop there), then the
+    smallest distance between the two thinned lines.
+    """
+    road = geometry[:: max(1, len(geometry) // _NEAR_PREFILTER_POINTS)]
+    line = drive[:: max(1, len(drive) // _NEAR_PREFILTER_POINTS)]
+    threshold = _NEAR_PREFILTER_MILES * _DEG_PER_MILE
+    road_lons = [lon for lon, _ in road]
+    road_lats = [lat for _, lat in road]
+    line_lons = [lon for lon, _ in line]
+    line_lats = [lat for _, lat in line]
+    if (
+        min(road_lons) - threshold > max(line_lons)
+        or max(road_lons) + threshold < min(line_lons)
+        or min(road_lats) - threshold > max(line_lats)
+        or max(road_lats) + threshold < min(line_lats)
+    ):
+        return False
+    threshold_sq = threshold * threshold
+    return any(
+        (r_lon - d_lon) ** 2 + (r_lat - d_lat) ** 2 <= threshold_sq
+        for r_lon, r_lat in road
+        for d_lon, d_lat in line
+    )
+
 
 def _covered_miles(ranges: list[list[int]]) -> int:
     """Whole-mile bins a road's driven ranges cover (bin lo..hi is hi-lo+1)."""
@@ -273,28 +312,23 @@ def travelled_roads(
     its town list. Without this the highway's miles are dropped and the
     route-overview map has no line to draw for that pair.
 
+    The candidate filter asks whether the DRIVE comes near the road, not
+    whether a stop does: a connector can carry the drive between two stops
+    that both sit miles away from it (SR-49 carries Arnold -> Wawona between
+    SR-4 and SR-120, with no stop on it at all).
+
     ``geometry_for`` is the polyline lookup, replaceable in tests.
     """
     if geometry_for is None:
         geometry_for = _route_geometry
     base = routes_for(ordered, towns)
     cumulative = cumulative_miles(coordinates)
-    # Only weigh roads whose polyline passes near a stop - a cheap filter that
-    # skips the far-off highways the drive never approaches.
     candidates = []
     for road in dict.fromkeys(route["id"] for route in ROUTES):
         geometry = geometry_for(road)
         if road in base or len(geometry) < 2:
             continue
-        road_cumulative = cumulative_miles(geometry)
-        near = any(
-            project_to_polyline(
-                towns[slug]["lat"], towns[slug]["lon"], geometry, road_cumulative
-            )[1]
-            <= ON_ROUTE_MILES
-            for slug in ordered
-        )
-        if near:
+        if _drive_comes_near(coordinates, geometry):
             candidates.append(road)
     covered = driven_bins(coordinates, candidates, geometry_for)
     connectors = [

@@ -6,7 +6,7 @@
       "name": "Donner Pass",
       "road_no": "80",
       "seasonal": false,
-      "note": "Only freeway across the range · year-round",
+      "note": "Only freeway across the range \u00b7 year-round",
       "towns": [
         {
           "name": "Colfax",
@@ -54,7 +54,7 @@
       "name": "Eastern Sierra corridor",
       "road_no": "395",
       "seasonal": false,
-      "note": "Runs the length of the range's eastern base · year-round",
+      "note": "Runs the length of the range's eastern base \u00b7 year-round",
       "towns": [
         {
           "name": "Bridgeport",
@@ -80,7 +80,7 @@
     },
     {
       "id": "US-6",
-      "name": "Bishop → Nevada",
+      "name": "Bishop \u2192 Nevada",
       "road_no": "6",
       "seasonal": false,
       "note": "Short stretch near Bishop into Nevada",
@@ -97,7 +97,7 @@
       "name": "Feather River Canyon",
       "road_no": "70",
       "seasonal": false,
-      "note": "Lowest / northernmost crossing · generally year-round",
+      "note": "Lowest / northernmost crossing \u00b7 generally year-round",
       "towns": [
         {
           "name": "Oroville",
@@ -116,7 +116,7 @@
       "name": "Carson Pass",
       "road_no": "88",
       "seasonal": true,
-      "note": "~8,650 ft · seasonal",
+      "note": "~8,650 ft \u00b7 seasonal",
       "towns": [
         {
           "name": "Jackson",
@@ -140,8 +140,13 @@
       "name": "Ebbetts Pass",
       "road_no": "4",
       "seasonal": true,
-      "note": "~8,730 ft · narrow & seasonal",
+      "note": "~8,730 ft \u00b7 narrow & seasonal",
       "towns": [
+        {
+          "name": "Angels Camp",
+          "lat": 38.0696,
+          "lon": -120.5405
+        },
         {
           "name": "Arnold",
           "lat": 38.2552,
@@ -164,7 +169,7 @@
       "name": "Sonora Pass",
       "road_no": "108",
       "seasonal": true,
-      "note": "~9,620 ft · seasonal",
+      "note": "~9,620 ft \u00b7 seasonal",
       "towns": [
         {
           "name": "Sonora",
@@ -188,8 +193,13 @@
       "name": "Tioga Pass",
       "road_no": "120",
       "seasonal": true,
-      "note": "~9,945 ft · highest pass · through Yosemite · closed ~Nov–May",
+      "note": "~9,945 ft \u00b7 highest pass \u00b7 through Yosemite \u00b7 closed ~Nov\u2013May",
       "towns": [
+        {
+          "name": "Chinese Camp",
+          "lat": 37.8715,
+          "lon": -120.4323
+        },
         {
           "name": "Groveland",
           "lat": 37.8377,
@@ -217,7 +227,7 @@
       "name": "Walker Pass",
       "road_no": "178",
       "seasonal": false,
-      "note": "~5,250 ft · only paved crossing in the southern Sierra",
+      "note": "~5,250 ft \u00b7 only paved crossing in the southern Sierra",
       "towns": [
         {
           "name": "Lake Isabella",
@@ -254,6 +264,21 @@
           "lon": -121.0769
         },
         {
+          "name": "Placerville",
+          "lat": 38.7296,
+          "lon": -120.7985
+        },
+        {
+          "name": "Jackson",
+          "lat": 38.3489,
+          "lon": -120.7741
+        },
+        {
+          "name": "Angels Camp",
+          "lat": 38.0696,
+          "lon": -120.5405
+        },
+        {
           "name": "Sonora",
           "lat": 37.9841,
           "lon": -120.3822
@@ -267,7 +292,7 @@
     },
     {
       "id": "SR-89",
-      "name": "Truckee ↔ Monitor Pass",
+      "name": "Truckee \u2194 Monitor Pass",
       "road_no": "89",
       "seasonal": true,
       "note": "Links Truckee & Tahoe to Monitor Pass (~8,310 ft) & Markleeville",
@@ -351,7 +376,7 @@
       "name": "Mount Rose Highway",
       "road_no": "431",
       "seasonal": true,
-      "note": "Carson Range, Nevada · no California crash data",
+      "note": "Carson Range, Nevada \u00b7 no California crash data",
       "towns": [
         {
           "name": "Incline Village",
@@ -370,7 +395,7 @@
       "name": "Yosemite via El Portal",
       "road_no": "140",
       "seasonal": false,
-      "note": "Merced River canyon · lower snow-free approach",
+      "note": "Merced River canyon \u00b7 lower snow-free approach",
       "towns": [
         {
           "name": "Mariposa",
@@ -400,6 +425,11 @@
           "name": "Wawona",
           "lat": 37.5377,
           "lon": -119.6566
+        },
+        {
+          "name": "Yosemite Valley",
+          "lat": 37.7482,
+          "lon": -119.5869
         }
       ]
     },
@@ -462,10 +492,10 @@
     },
     {
       "id": "SR-168E",
-      "name": "Bishop → South Lake",
+      "name": "Bishop \u2192 South Lake",
       "road_no": "168",
       "seasonal": true,
-      "note": "Eastern SR-168 (Bishop to South Lake / Lake Sabrina) · disconnected from west",
+      "note": "Eastern SR-168 (Bishop to South Lake / Lake Sabrina) \u00b7 disconnected from west",
       "towns": [
         {
           "name": "Bishop",
@@ -498,7 +528,7 @@
       "name": "June Lake Loop",
       "road_no": "158",
       "seasonal": true,
-      "note": "June Lake Loop · seasonal",
+      "note": "June Lake Loop \u00b7 seasonal",
       "towns": [
         {
           "name": "June Lake",

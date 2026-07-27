@@ -13,11 +13,16 @@ re-run is always safe:
 * ``incidents``: fills the weather for live collisions whose on-collision fetch
   failed (regime UNKNOWN), from the archive at each collision's own hour and
   point (ADR-0012).
+* ``remeasure``: re-projects every stored crash, incident and alert onto the
+  current route polylines. Inserts never update, so a polyline rebuild (new
+  anchor towns, refreshed OSM geometry) leaves stored measure_mi values
+  measured along the old polylines until this runs.
 
 Usage:
     python -m pipeline.backfill weather --start 2025-11-01 --end 2026-03-31
     python -m pipeline.backfill crashes            # reads data/ccrs/crashes.csv
     python -m pipeline.backfill incidents          # fill any missing collision weather
+    python -m pipeline.backfill remeasure          # after a build_polylines run
 """
 from __future__ import annotations
 
@@ -28,11 +33,14 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from pipeline.database import (
+    MEASURED_TABLES,
     connect,
     incidents_missing_weather,
     insert_crashes,
     insert_road_events,
+    rows_to_remeasure,
     update_incident_weather,
+    update_measures,
 )
 from pipeline.polylines import measure_for
 from pipeline.regime import classify_conditions, classify_crash_report
@@ -167,6 +175,51 @@ def backfill_incident_weather() -> int:
         conn.close()
     log.info("incident weather backfill complete: filled=%d", filled)
     return filled
+
+
+# ---------------------------------------------------------------------------
+# re-projection after a polyline rebuild
+# ---------------------------------------------------------------------------
+
+def remeasured_rows(rows: list[dict]) -> list[dict]:
+    """The rows whose mile position changes on the current polylines. Pure.
+
+    Each input row carries key, route_id, lat, lon and the stored measure_mi;
+    the result carries key and the new measure_mi, for rows where the two
+    differ (both rounded the way measure_for rounds).
+    """
+    changed = []
+    for row in rows:
+        if row["lat"] is None or row["lon"] is None:
+            continue
+        new = measure_for(row["route_id"], row["lat"], row["lon"])
+        old = None if row["measure_mi"] is None else round(float(row["measure_mi"]), 3)
+        if new != old:
+            changed.append({"key": row["key"], "measure_mi": new})
+    return changed
+
+
+def remeasure() -> int:
+    """Re-project stored crashes, incidents and alerts onto the current
+    polylines. Returns rows updated.
+
+    Inserts are ON CONFLICT DO NOTHING, so this is the only path that updates
+    a stored measure_mi after the polylines change. Safe to re-run: once the
+    stored mile positions match the polylines it updates nothing.
+    """
+    conn = connect()
+    total = 0
+    try:
+        for table in MEASURED_TABLES:
+            changed = remeasured_rows(rows_to_remeasure(conn, table))
+            updated = update_measures(conn, table, changed)
+            conn.commit()
+            total += updated
+            log.info("remeasured: table=%s updated=%d", table, updated)
+    finally:
+        conn.close()
+    log.info("remeasure complete: rows=%d", total)
+    return total
 
 
 # ---------------------------------------------------------------------------
@@ -322,6 +375,7 @@ def main() -> None:
     crashes.add_argument("--csv", type=Path, default=ccrs.OUTPUT_CSV)
 
     sub.add_parser("incidents", help="fill missing weather on live collisions")
+    sub.add_parser("remeasure", help="re-project stored rows onto the current polylines")
 
     args = parser.parse_args()
     if args.command == "weather":
@@ -330,6 +384,9 @@ def main() -> None:
     elif args.command == "incidents":
         count = backfill_incident_weather()
         print(f"{args.command}: {count} collisions filled")
+    elif args.command == "remeasure":
+        count = remeasure()
+        print(f"{args.command}: {count} rows updated")
     else:
         count = backfill_crashes(args.csv)
         print(f"{args.command}: {count} rows inserted")

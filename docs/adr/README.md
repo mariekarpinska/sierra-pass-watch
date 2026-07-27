@@ -20,3 +20,5 @@ Alternatives considered / Consequences**.
 | [0009](0009-journey-routing.md) | Multi-highway journeys: build-time OSRM precompute | Accepted |
 | [0010](0010-crash-history-at-journey-grain.md) | Crash history at journey grain: compose the marts per request | Accepted |
 | [0011](0011-deployment-and-cicd.md) | Deployment & CI/CD: AWS, OIDC, scheduled batch ingestion | Accepted |
+| [0012](0012-direct-poll-ingestion.md) | Direct-poll ingestion: no broker | Accepted |
+| [0013](0013-full-drive-coverage.md) | Full-drive coverage: polylines span the driven road | Accepted |
