@@ -29,7 +29,10 @@ and make each polyline span what journeys actually drive:
   polyline covers its driven length: SR-4 west to Angels Camp, SR-120 west to Chinese Camp, SR-41 north to Yosemite Valley, and SR-49 pinned through
   Placerville, Jackson and Angels Camp so its line and weather waypoints
   follow the foothill highway it actually is.
-- **Detect connectors by drive proximity, not stop proximity.** `travelled_roads` is now decided by the road's polyline. 
+- **Detect connectors by drive proximity, not stop proximity.** The
+  candidate filter in `travelled_roads` now asks whether the drive line
+  passes near a road's polyline, instead of whether a journey stop does;
+  the 5-mile floor still decides what counts as travelled.
 - **Add `python -m pipeline.backfill remeasure`**, which re-projects every
   stored crash, incident and alert onto the current polylines. 
 
