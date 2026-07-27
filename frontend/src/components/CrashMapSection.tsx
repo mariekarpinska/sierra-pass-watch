@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import L from 'leaflet'
+import { getJourneyPath } from '../api/journeyPath'
 import type { CrashPatternsResponse, JourneyResponse } from '../api/types'
 import { densestBin } from '../lib/hotspot'
 import { regimeProse } from '../lib/regime'
@@ -20,15 +22,39 @@ function dayLabel(iso: string): string {
  * per-mile bins), sized by how much history sits in it. Bins, not individual
  * crashes, are drawn on purpose - the product's honest resolution is the mile,
  * and a single mark per mile stays readable where hundreds of points would
- * not. The basemap itself shows the roads; the journey's stops anchor the view.
+ * not. The drive line sits under the marks as a barely-there underlay, so the
+ * marks read as places on your route; the journey's stops anchor the view.
  */
 export function CrashMapSection({ journey, data }: Props) {
   const sectionRef = useReveal<HTMLElement>(journey)
 
+  // The drive line, fetched the same way RouteOverview fetches it. No state
+  // machine here on purpose: loading, failed and empty all render the same
+  // map without the underlay, so one default-empty array is the honest state.
+  const [paths, setPaths] = useState<[number, number][][]>([])
+  useEffect(() => {
+    let cancelled = false
+    setPaths([])
+    getJourneyPath(journey.fromId, journey.toId)
+      .then((response) => {
+        if (!cancelled) setPaths(response.paths)
+      })
+      .catch(() => {}) // the marks still draw; the underlay is a nicety
+    return () => {
+      cancelled = true
+    }
+  }, [journey])
+
   const mapEl = useLeafletMap({
     mapOptions: { scrollWheelZoom: false, center: [38.78, -120.4], zoom: 9 },
-    deps: [data],
+    deps: [data, paths],
     draw: (layer, map) => {
+      // The route under the crashes, faint enough to never compete with the
+      // marks: same ochre as the passage map's line, so it reads as the same
+      // drive. Drawn first so every marker sits on top of it.
+      for (const path of paths) {
+        L.polyline(path, { color: '#E0A94A', weight: 4, opacity: 0.18, lineCap: 'round' }).addTo(layer)
+      }
       // The drive's densest mile (same definition the insight caption uses,
       // lib/hotspot.ts) gets the ochre treatment so it is findable here too.
       const top = densestBin(data.bins)
