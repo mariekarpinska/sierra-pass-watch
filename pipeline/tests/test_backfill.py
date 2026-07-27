@@ -128,7 +128,7 @@ class TestParseDatetime:
 
 
 class TestRemeasuredRows:
-    # A point on I-80 near Donner Summit; its measure on the committed
+    # A point on I-80 near Donner Summit; its mile position on the committed
     # polyline is whatever measure_for says today, so the tests exercise the
     # change-detection around it, not the projection itself.
     LAT, LON = 39.3163, -120.3208
@@ -140,16 +140,17 @@ class TestRemeasuredRows:
         row.update(overrides)
         return row
 
-    def test_a_row_already_on_the_current_axis_is_untouched(self) -> None:
+    def test_a_row_matching_the_current_polylines_is_untouched(self) -> None:
         assert remeasured_rows([self._row()]) == []
 
-    def test_a_stale_measure_is_replaced_with_the_current_one(self) -> None:
+    def test_a_stale_mile_position_is_replaced_with_the_current_one(self) -> None:
         changed = remeasured_rows([self._row(measure_mi=1.0)])
         assert changed == [{"key": "9001", "measure_mi": self.CURRENT}]
 
-    def test_a_point_now_off_the_line_loses_its_measure(self) -> None:
-        # Same road text, but the point sits miles from the polyline: the new
-        # axis gives it no measure, so the stale one must be cleared.
+    def test_a_point_now_off_the_line_loses_its_mile_position(self) -> None:
+        # Same road text, but the point sits miles from the polyline: the
+        # current polylines give it no mile position, so the stale one must
+        # be cleared.
         changed = remeasured_rows([self._row(lat=38.5, lon=-121.5, measure_mi=12.0)])
         assert changed == [{"key": "9001", "measure_mi": None}]
 

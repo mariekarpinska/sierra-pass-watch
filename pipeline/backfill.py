@@ -15,8 +15,8 @@ re-run is always safe:
   point (ADR-0012).
 * ``remeasure``: re-projects every stored crash, incident and alert onto the
   current route polylines. Inserts never update, so a polyline rebuild (new
-  anchor towns, refreshed OSM geometry) leaves stored measure_mi values on the
-  old axis until this runs.
+  anchor towns, refreshed OSM geometry) leaves stored measure_mi values
+  measured along the old polylines until this runs.
 
 Usage:
     python -m pipeline.backfill weather --start 2025-11-01 --end 2026-03-31
@@ -182,7 +182,7 @@ def backfill_incident_weather() -> int:
 # ---------------------------------------------------------------------------
 
 def remeasured_rows(rows: list[dict]) -> list[dict]:
-    """The rows whose measure changes on the current polylines. Pure.
+    """The rows whose mile position changes on the current polylines. Pure.
 
     Each input row carries key, route_id, lat, lon and the stored measure_mi;
     the result carries key and the new measure_mi, for rows where the two
@@ -203,9 +203,9 @@ def remeasure() -> int:
     """Re-project stored crashes, incidents and alerts onto the current
     polylines. Returns rows updated.
 
-    Inserts are ON CONFLICT DO NOTHING, so this is the only path that moves a
-    stored measure_mi onto a rebuilt measure axis. Safe to re-run: once the
-    measures match the polylines it updates nothing.
+    Inserts are ON CONFLICT DO NOTHING, so this is the only path that updates
+    a stored measure_mi after the polylines change. Safe to re-run: once the
+    stored mile positions match the polylines it updates nothing.
     """
     conn = connect()
     total = 0

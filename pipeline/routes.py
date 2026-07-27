@@ -30,9 +30,9 @@ _COORDS_FILE = Path(__file__).parent / "data" / "sierra_nevada_coords.json"
 #   note     : short context shown in the UI
 #   towns    : ordered (name, lat, lon) forecast waypoints along the route.
 #              The route's polyline is built through them in order
-#              (build_polylines.py), so the first and last town bound the
-#              measure axis - and with it all crash and weather coverage on
-#              that road. A road driven beyond its outermost towns shows no
+#              (build_polylines.py), so the first and last town bound where
+#              mile positions can fall - and with them all crash and weather
+#              coverage on that road. A road driven beyond its outermost towns shows no
 #              history there, so the list must span every stretch journeys
 #              actually drive.
 # ---------------------------------------------------------------------------
