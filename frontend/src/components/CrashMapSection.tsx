@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import L from 'leaflet'
+import outline from '../data/sierra-outline.json'
 import { getJourneyPath } from '../api/journeyPath'
 import type { CrashPatternsResponse, JourneyResponse } from '../api/types'
 import { densestBin } from '../lib/hotspot'
@@ -49,6 +50,17 @@ export function CrashMapSection({ journey, data }: Props) {
     mapOptions: { scrollWheelZoom: false, center: [38.78, -120.4], zoom: 9 },
     deps: [data, paths],
     draw: (layer, map) => {
+      // The coverage boundary: the Sierra Nevada outline, dashed and faint.
+      // It is the same shape pipeline/routes.py keeps crashes within, so
+      // every mark on this map sits inside it, and drawing it says so.
+      L.polygon(outline as [number, number][], {
+        color: '#ECE3CE',
+        weight: 2,
+        opacity: 0.5,
+        dashArray: '6 8',
+        fill: false,
+      }).addTo(layer)
+
       // The route under the crashes, faint enough to never compete with the
       // marks: same ochre as the passage map's line, so it reads as the same
       // drive. Drawn first so every marker sits on top of it.
@@ -101,9 +113,9 @@ export function CrashMapSection({ journey, data }: Props) {
         <span className="kicker">The map, remembered</span>
         <h2>Where similar days have asked for extra care</h2>
         <p className="sub">
-          Each mark is a mile of your route with recorded crashes in weather like that stretch&apos;s
-          own forecast. Larger, denser marks mean more history clustered there, nothing more. Read
-          it as a place to ease off, not a warning to turn back.
+          Each mark is a mile of your route where crashes were recorded in weather like that
+          stretch&apos;s own forecast. Larger, denser marks mean more history there. The dashed
+          outline is the coverage area: crashes outside it aren&apos;t counted.
         </p>
       </div>
       <div className="crashmap-wrap">
@@ -114,8 +126,8 @@ export function CrashMapSection({ journey, data }: Props) {
             <span>crashes on record</span>
           </div>
           <div className="crashmap-cond">
-            Showing history recorded in the conditions forecast for each stretch of your drive
-            on <b>{dayLabel(journey.departureUtc)}</b>.
+            Showing history recorded on your route, in the conditions forecast for each stretch
+            of your drive on <b>{dayLabel(journey.departureUtc)}</b>.
           </div>
           <div className="scale-legend">
             <span className="scale-h">Mark size</span>
