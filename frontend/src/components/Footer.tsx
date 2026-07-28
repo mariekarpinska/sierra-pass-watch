@@ -6,26 +6,26 @@ export function Footer() {
       <div className="footer-top">
         <div className="footer-brand">
           <span className="brand-word big">Sierra Pass Watch</span>
-          <p>An awareness companion for Sierra Nevada drives.</p>
+          <p>Weather and crash history for the major roads of California's Sierra Nevada mountain range.</p>
         </div>
         <div className="disclaimer-box">
-          <h4>Research / educational tool. Not driving advice.</h4>
+          <h4>Educational tool. Not driving advice.</h4>
           <p>
-            Sierra Pass Watch surfaces weather and historical incident patterns to help you prepare
-            for a drive. It is not a live safety feed, a road-condition report, or a recommendation
-            to travel or not travel.
+            Sierra Pass Watch shows live weather and historical crash records to help you prepare
+            for a drive through the Sierra Nevada. It is not a live safety feed, a road-condition
+            report, or a recommendation to travel or not travel.
           </p>
           <p className="disclaimer-scope">
-            Only the listed California state routes are tracked. Side roads and local streets may be
-            closed or carry incidents not collected here, and Nevada-side roads have no California
-            crash data.
+            Coverage is limited to the listed major California state routes inside the range.
+            Roads and local streets may be closed or carry incidents this tool cannot see, and
+            Nevada-side roads have no California crash data.
           </p>
           <p>
-            Before any trip, check official sources —{' '}
+            Before any trip, check official sources (
             <a href="https://quickmap.dot.ca.gov" target="_blank" rel="noopener noreferrer">
               Caltrans QuickMap
             </a>
-            , NWS forecasts, and current chain controls — and use your own judgment. Conditions in
+            , NWS forecasts, and current chain controls) and use your own judgement. Conditions in
             the mountains change faster than any map.
           </p>
         </div>

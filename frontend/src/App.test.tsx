@@ -137,7 +137,7 @@ describe("App - plan a journey and show the live forecast", () => {
     ).toBeInTheDocument();
     await waitForTowns();
     expect(
-      screen.queryByRole("heading", { name: /forecast along your route/i }),
+      screen.queryByRole("heading", { name: /the forecast for your route/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -148,7 +148,7 @@ describe("App - plan a journey and show the live forecast", () => {
     fireEvent.click(screen.getByRole("button", { name: /get the forecast/i }));
 
     expect(
-      await screen.findByRole("heading", { name: /forecast along your route/i }),
+      await screen.findByRole("heading", { name: /the forecast for your route/i }),
     ).toBeInTheDocument();
     // The regime label is unique to the card (town names also appear as options).
     expect(screen.getByText("SNOW")).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe("App - plan a journey and show the live forecast", () => {
       expect.any(String),
     );
     // The route overview sits between the forecast and the history.
-    expect(screen.getByText(/the line is the road your drive follows/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /colfax/i })).toBeInTheDocument();
     // The crash history kicks off right below for this journey; the server
     // matches each stretch to its own forecast from the departure time.
     expect(await screen.findByText(/looking up the road/i)).toBeInTheDocument();

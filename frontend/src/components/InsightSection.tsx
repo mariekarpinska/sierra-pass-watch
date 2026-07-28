@@ -114,12 +114,13 @@ export function InsightSection({ journey, data }: Props) {
       <div className="section-head">
         <span className="kicker">The road's memory</span>
         <h2>
-          This is what the road remembers <em>along your drive</em>
+          What this road remembers <em>about days like yours</em>
         </h2>
         <p className="sub">
-          Each stretch of your drive is matched to its own forecast — snow history where snow is
-          expected, clear history where it looks clear. Below is only that matched history, on
-          the stretch of each highway your route covers.
+          A mountain highway behaves differently in different weather, and so do its crashes.
+          Each stretch of your drive is matched to its own forecast, and below is only the crash
+          history that happened in conditions like the ones you're forecast to drive. Snow
+          history where snow is expected, clear-day history where it looks clear.
         </p>
       </div>
 
@@ -187,8 +188,7 @@ export function InsightSection({ journey, data }: Props) {
               <>
                 Crashes cluster a little more densely around{' '}
                 <span className="hotspot-tag">mile {top.mileBin} of {top.routeId}</span> near{' '}
-                {nearestStopName(journey, top)}, a good place to ease your speed and leave extra
-                following distance. Marks elsewhere are more evenly spread.
+                {nearestStopName(journey, top)}.
               </>
             ) : data.bins.length ? (
               <>
