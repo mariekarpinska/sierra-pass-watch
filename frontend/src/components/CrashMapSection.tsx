@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import L from 'leaflet'
 import outline from '../data/sierra-outline.json'
+import nationalParks from '../data/national-parks.json'
 import { getJourneyPath } from '../api/journeyPath'
 import type { CrashPatternsResponse, JourneyResponse } from '../api/types'
 import { densestBin } from '../lib/hotspot'
@@ -61,11 +62,29 @@ export function CrashMapSection({ journey, data }: Props) {
         fill: false,
       }).addTo(layer)
 
+      // National parks in sage: roads inside them are federal, so California
+      // crash records (CCRS) stop at the park line. The side panel note says
+      // so; the rings show where.
+      nationalParks.parks.forEach((park) => {
+        L.polygon(park.ring as [number, number][], {
+          color: '#9DB183',
+          weight: 1.5,
+          opacity: 0.8,
+          dashArray: '2 5',
+          fill: false,
+        })
+          .bindPopup(
+            `<span class="pop-h">${park.name}</span>
+            <div class="pop-row"><span>Note</span><b>federal roads: no California crash records</b></div>`,
+          )
+          .addTo(layer)
+      })
+
       // The route under the crashes, faint enough to never compete with the
       // marks: same ochre as the passage map's line, so it reads as the same
       // drive. Drawn first so every marker sits on top of it.
       for (const path of paths) {
-        L.polyline(path, { color: '#E0A94A', weight: 4, opacity: 0.18, lineCap: 'round' }).addTo(layer)
+        L.polyline(path, { color: '#E0A94A', weight: 4, opacity: 0.36, lineCap: 'round' }).addTo(layer)
       }
       // The drive's densest mile (same definition the insight caption uses,
       // lib/hotspot.ts) gets the ochre treatment so it is findable here too.
@@ -128,6 +147,10 @@ export function CrashMapSection({ journey, data }: Props) {
           <div className="crashmap-cond">
             Showing history recorded on your route, in the conditions forecast for each stretch
             of your drive on <b>{dayLabel(journey.departureUtc)}</b>.
+          </div>
+          <div className="crashmap-cond">
+            Green outlines are national parks. Their roads are federal, so California crash
+            records stop at the park line (for now).
           </div>
           <div className="scale-legend">
             <span className="scale-h">Mark size</span>
