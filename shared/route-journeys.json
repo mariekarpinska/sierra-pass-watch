@@ -357,9 +357,9 @@
   },
   "june-mountain": {
    "name": "June Mountain",
-   "lat": 37.7614,
-   "lon": -119.084,
-   "elevationFt": 8688
+   "lat": 37.7648,
+   "lon": -119.0908,
+   "elevationFt": 7776
   }
  },
  "journeys": {
@@ -1524,7 +1524,7 @@
      ]
     ]
    },
-   "miles": 152.3,
+   "miles": 152.7,
    "minutes": 222
   },
   "angels-camp|kings-beach": {
@@ -4488,7 +4488,7 @@
      ]
     ]
    },
-   "miles": 154.0,
+   "miles": 154.4,
    "minutes": 210
   },
   "arnold|kings-beach": {
@@ -7490,8 +7490,8 @@
      ]
     ]
    },
-   "miles": 204.8,
-   "minutes": 285
+   "miles": 205.1,
+   "minutes": 284
   },
   "auburn|kings-beach": {
    "towns": [
@@ -10514,7 +10514,7 @@
      ]
     ]
    },
-   "miles": 128.7,
+   "miles": 129.1,
    "minutes": 172
   },
   "bear-valley|kings-beach": {
@@ -13626,7 +13626,7 @@
      ]
     ]
    },
-   "miles": 57.6,
+   "miles": 58.0,
    "minutes": 73
   },
   "bishop|kings-beach": {
@@ -16379,7 +16379,7 @@
      ]
     ]
    },
-   "miles": 40.2,
+   "miles": 40.5,
    "minutes": 53
   },
   "bridgeport|kings-beach": {
@@ -18931,8 +18931,8 @@
      ]
     ]
    },
-   "miles": 123.4,
-   "minutes": 166
+   "miles": 123.8,
+   "minutes": 165
   },
   "carson-pass|kings-beach": {
    "towns": [
@@ -21728,8 +21728,8 @@
      ]
     ]
    },
-   "miles": 256.0,
-   "minutes": 412
+   "miles": 256.3,
+   "minutes": 411
   },
   "cedar-grove|kings-beach": {
    "towns": [
@@ -24387,8 +24387,8 @@
      ]
     ]
    },
-   "miles": 191.6,
-   "minutes": 349
+   "miles": 192.0,
+   "minutes": 348
   },
   "china-peak|kings-beach": {
    "towns": [
@@ -27123,8 +27123,8 @@
      ]
     ]
    },
-   "miles": 118.4,
-   "minutes": 198
+   "miles": 118.8,
+   "minutes": 197
   },
   "chinese-camp|kings-beach": {
    "towns": [
@@ -29838,8 +29838,8 @@
      ]
     ]
    },
-   "miles": 210.4,
-   "minutes": 288
+   "miles": 210.8,
+   "minutes": 287
   },
   "colfax|kings-beach": {
    "towns": [
@@ -32403,7 +32403,7 @@
      ]
     ]
    },
-   "miles": 112.2,
+   "miles": 112.5,
    "minutes": 170
   },
   "dodge-ridge|kings-beach": {
@@ -34827,7 +34827,7 @@
      ]
     ]
    },
-   "miles": 168.2,
+   "miles": 168.6,
    "minutes": 242
   },
   "donner-summit|kings-beach": {
@@ -37411,8 +37411,8 @@
      ]
     ]
    },
-   "miles": 110.7,
-   "minutes": 148
+   "miles": 111.1,
+   "minutes": 147
   },
   "ebbetts-pass|kings-beach": {
    "towns": [
@@ -39886,8 +39886,8 @@
      ]
     ]
    },
-   "miles": 129.9,
-   "minutes": 175
+   "miles": 130.3,
+   "minutes": 174
   },
   "echo-summit|kings-beach": {
    "towns": [
@@ -42238,7 +42238,7 @@
      ]
     ]
    },
-   "miles": 90.2,
+   "miles": 90.6,
    "minutes": 159
   },
   "el-portal|kings-beach": {
@@ -44571,8 +44571,8 @@
      ]
     ]
    },
-   "miles": 255.4,
-   "minutes": 411
+   "miles": 255.8,
+   "minutes": 410
   },
   "giant-forest|kings-beach": {
    "towns": [
@@ -46773,7 +46773,7 @@
      ]
     ]
    },
-   "miles": 228.0,
+   "miles": 228.4,
    "minutes": 363
   },
   "grant-grove|kings-beach": {
@@ -48864,8 +48864,8 @@
      ]
     ]
    },
-   "miles": 214.0,
-   "minutes": 298
+   "miles": 214.4,
+   "minutes": 297
   },
   "grass-valley|kings-beach": {
    "towns": [
@@ -51098,8 +51098,8 @@
      ]
     ]
    },
-   "miles": 104.7,
-   "minutes": 177
+   "miles": 105.1,
+   "minutes": 176
   },
   "groveland|kings-beach": {
    "towns": [
@@ -53221,7 +53221,7 @@
      ]
     ]
    },
-   "miles": 124.7,
+   "miles": 125.1,
    "minutes": 179
   },
   "heavenly|kings-beach": {
@@ -55162,7 +55162,7 @@
      ]
     ]
    },
-   "miles": 190.4,
+   "miles": 190.8,
    "minutes": 357
   },
   "huntington-lake|kings-beach": {
@@ -57150,7 +57150,7 @@
      ]
     ]
    },
-   "miles": 140.3,
+   "miles": 140.7,
    "minutes": 196
   },
   "incline-village|kings-beach": {
@@ -59043,8 +59043,8 @@
      ]
     ]
    },
-   "miles": 185.1,
-   "minutes": 255
+   "miles": 185.5,
+   "minutes": 254
   },
   "jackson|kings-beach": {
    "towns": [
@@ -60733,8 +60733,8 @@
    ],
    "anchors": {},
    "driven": {},
-   "miles": 1.4,
-   "minutes": 6
+   "miles": 1.8,
+   "minutes": 5
   },
   "june-lake|kings-beach": {
    "towns": [
@@ -62422,7 +62422,7 @@
      ]
     ]
    },
-   "miles": 145.3,
+   "miles": 145.7,
    "minutes": 208
   },
   "june-mountain|kirkwood": {
@@ -62477,8 +62477,8 @@
      ]
     ]
    },
-   "miles": 130.9,
-   "minutes": 180
+   "miles": 131.3,
+   "minutes": 179
   },
   "june-mountain|lake-isabella": {
    "towns": [
@@ -62522,7 +62522,7 @@
      ]
     ]
    },
-   "miles": 231.1,
+   "miles": 231.4,
    "minutes": 295
   },
   "june-mountain|lee-vining": {
@@ -62559,7 +62559,7 @@
      ]
     ]
    },
-   "miles": 14.6,
+   "miles": 15.0,
    "minutes": 21
   },
   "june-mountain|lone-pine": {
@@ -62591,7 +62591,7 @@
      ]
     ]
    },
-   "miles": 114.6,
+   "miles": 115.0,
    "minutes": 143
   },
   "june-mountain|mammoth-lakes": {
@@ -62619,7 +62619,7 @@
      ]
     ]
    },
-   "miles": 21.4,
+   "miles": 21.8,
    "minutes": 31
   },
   "june-mountain|mariposa": {
@@ -62673,8 +62673,8 @@
      ]
     ]
    },
-   "miles": 119.1,
-   "minutes": 203
+   "miles": 119.4,
+   "minutes": 202
   },
   "june-mountain|markleeville": {
    "towns": [
@@ -62715,8 +62715,8 @@
      ]
     ]
    },
-   "miles": 102.8,
-   "minutes": 138
+   "miles": 103.1,
+   "minutes": 137
   },
   "june-mountain|monitor-pass": {
    "towns": [
@@ -62755,7 +62755,7 @@
      ]
     ]
    },
-   "miles": 89.6,
+   "miles": 90.0,
    "minutes": 121
   },
   "june-mountain|mount-rose-summit": {
@@ -62797,8 +62797,8 @@
      ]
     ]
    },
-   "miles": 147.8,
-   "minutes": 209
+   "miles": 148.2,
+   "minutes": 208
   },
   "june-mountain|northstar-california": {
    "towns": [
@@ -62844,7 +62844,7 @@
      ]
     ]
    },
-   "miles": 153.1,
+   "miles": 153.5,
    "minutes": 222
   },
   "june-mountain|oakhurst": {
@@ -62898,8 +62898,8 @@
      ]
     ]
    },
-   "miles": 126.2,
-   "minutes": 222
+   "miles": 126.6,
+   "minutes": 221
   },
   "june-mountain|oroville": {
    "towns": [
@@ -62967,8 +62967,8 @@
      ]
     ]
    },
-   "miles": 275.8,
-   "minutes": 365
+   "miles": 276.2,
+   "minutes": 364
   },
   "june-mountain|palisades-tahoe": {
    "towns": [
@@ -63033,8 +63033,8 @@
      ]
     ]
    },
-   "miles": 165.1,
-   "minutes": 236
+   "miles": 165.5,
+   "minutes": 235
   },
   "june-mountain|pinecrest": {
    "towns": [
@@ -63077,7 +63077,7 @@
      ]
     ]
    },
-   "miles": 109.2,
+   "miles": 109.6,
    "minutes": 161
   },
   "june-mountain|placerville": {
@@ -63135,7 +63135,7 @@
      ]
     ]
    },
-   "miles": 178.2,
+   "miles": 178.6,
    "minutes": 239
   },
   "june-mountain|quincy": {
@@ -63175,8 +63175,8 @@
      ]
     ]
    },
-   "miles": 233.2,
-   "minutes": 305
+   "miles": 233.5,
+   "minutes": 304
   },
   "june-mountain|ridgecrest": {
    "towns": [
@@ -63218,7 +63218,7 @@
      ]
     ]
    },
-   "miles": 194.0,
+   "miles": 194.3,
    "minutes": 240
   },
   "june-mountain|shaver-lake": {
@@ -63281,8 +63281,8 @@
      ]
     ]
    },
-   "miles": 169.4,
-   "minutes": 295
+   "miles": 169.8,
+   "minutes": 294
   },
   "june-mountain|sierra-at-tahoe": {
    "towns": [
@@ -63337,7 +63337,7 @@
      ]
     ]
    },
-   "miles": 135.1,
+   "miles": 135.5,
    "minutes": 184
   },
   "june-mountain|sonora": {
@@ -63381,8 +63381,8 @@
      ]
     ]
    },
-   "miles": 136.9,
-   "minutes": 199
+   "miles": 137.3,
+   "minutes": 198
   },
   "june-mountain|sonora-pass": {
    "towns": [
@@ -63421,7 +63421,7 @@
      ]
     ]
    },
-   "miles": 71.6,
+   "miles": 72.0,
    "minutes": 98
   },
   "june-mountain|south-lake": {
@@ -63460,7 +63460,7 @@
      ]
     ]
    },
-   "miles": 71.5,
+   "miles": 71.8,
    "minutes": 101
   },
   "june-mountain|south-lake-tahoe": {
@@ -63505,8 +63505,8 @@
      ]
     ]
    },
-   "miles": 124.8,
-   "minutes": 178
+   "miles": 125.2,
+   "minutes": 177
   },
   "june-mountain|stateline": {
    "towns": [
@@ -63544,7 +63544,7 @@
      ]
     ]
    },
-   "miles": 122.3,
+   "miles": 122.7,
    "minutes": 173
   },
   "june-mountain|sugar-bowl": {
@@ -63607,7 +63607,7 @@
      ]
     ]
    },
-   "miles": 171.0,
+   "miles": 171.4,
    "minutes": 251
   },
   "june-mountain|tahoe-city": {
@@ -63680,8 +63680,8 @@
      ]
     ]
    },
-   "miles": 157.9,
-   "minutes": 223
+   "miles": 158.3,
+   "minutes": 222
   },
   "june-mountain|three-rivers": {
    "towns": [
@@ -63745,8 +63745,8 @@
      ]
     ]
    },
-   "miles": 243.6,
-   "minutes": 377
+   "miles": 244.0,
+   "minutes": 376
   },
   "june-mountain|tioga-pass": {
    "towns": [
@@ -63784,7 +63784,7 @@
      ]
     ]
    },
-   "miles": 26.1,
+   "miles": 26.5,
    "minutes": 39
   },
   "june-mountain|truckee": {
@@ -63833,8 +63833,8 @@
      ]
     ]
    },
-   "miles": 157.5,
-   "minutes": 227
+   "miles": 157.9,
+   "minutes": 226
   },
   "june-mountain|tuolumne-meadows": {
    "towns": [
@@ -63874,7 +63874,7 @@
      ]
     ]
    },
-   "miles": 33.6,
+   "miles": 34.0,
    "minutes": 54
   },
   "june-mountain|walker-pass": {
@@ -63917,7 +63917,7 @@
      ]
     ]
    },
-   "miles": 194.8,
+   "miles": 195.2,
    "minutes": 240
   },
   "june-mountain|wawona": {
@@ -63969,8 +63969,8 @@
      ]
     ]
    },
-   "miles": 105.6,
-   "minutes": 188
+   "miles": 106.0,
+   "minutes": 187
   },
   "june-mountain|yosemite-valley": {
    "towns": [
@@ -64021,7 +64021,7 @@
      ]
     ]
    },
-   "miles": 88.7,
+   "miles": 89.1,
    "minutes": 159
   },
   "kings-beach|kirkwood": {

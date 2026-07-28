@@ -129,7 +129,7 @@ RESORTS: list[dict] = [
     {"route_id": "SR-267", "name": "Northstar California", "lat": 39.2766, "lon": -120.1224},
     {"route_id": "SR-108", "name": "Dodge Ridge", "lat": 38.1895, "lon": -119.9560},
     {"route_id": "SR-168W", "name": "China Peak", "lat": 37.2356, "lon": -119.1557},
-    {"route_id": "SR-158", "name": "June Mountain", "lat": 37.7614, "lon": -119.0840},
+    {"route_id": "SR-158", "name": "June Mountain", "lat": 37.7648, "lon": -119.0908},
 ]
 
 
@@ -204,7 +204,7 @@ TOWN_ELEVATIONS_FT: dict[str, int] = {
     "northstar-california": 6358,
     "dodge-ridge": 6578,
     "china-peak": 7028,
-    "june-mountain": 8688,
+    "june-mountain": 7776,
 }
 
 
