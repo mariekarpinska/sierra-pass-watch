@@ -21,13 +21,15 @@ export function Hero() {
       <div className="hero-copy">
         <span className="eyebrow">Sierra Nevada · route awareness</span>
         <h1>
-          The high country is<br />
-          <em>beautiful.</em> Let's get<br />
-          there <span className="und">safely.</span>
+          Driving through<br />
+          the <span className="und">Sierras?</span>
         </h1>
         <p className="lede">
-          Sierra Pass Watch lays live weather and the road's own history across your drive — so the
-          mountains feel less like the unknown and more like a place you're ready for.
+          The Sierra Nevada is California's 400-mile mountain range, home to Yosemite, Lake
+          Tahoe, and highway passes above 9,000 feet where weather changes between one town and
+          the next. Pick where you enter the mountains and where you're going. You'll get the
+          forecast for every waypoint in between, plus the crash history of your exact route in
+          weather like yours.
         </p>
         <div className="hero-actions">
           <a href="#plan" className="btn btn-primary">

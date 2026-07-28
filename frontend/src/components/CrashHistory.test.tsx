@@ -131,7 +131,7 @@ describe("CrashHistory", () => {
       JOURNEY.departureUtc,
     );
     expect(
-      await screen.findByRole("heading", { name: /what the road remembers/i }),
+      await screen.findByRole("heading", { name: /what this road remembers/i }),
     ).toBeInTheDocument();
     // One density strip per highway that has history. The I-80 axis covers
     // the leg's driven span (miles 10-55); span-less US-50 falls back to

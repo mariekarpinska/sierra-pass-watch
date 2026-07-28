@@ -58,10 +58,8 @@ export function IncidentsSection({ journey }: Props) {
           Recent collisions <span className="prov-tag">provisional</span>
         </h2>
         <p className="sub">
-          Collisions collected live from the CHP dispatch feed on the roads you're driving,
-          each paired with the weather where and when it was reported. This is an unofficial,
-          incomplete feed, a look at the live pipeline, not the verified crash history above.
-          Collisions on these mountain roads are rare, so this is usually empty.
+          Live collisions from the CHP dispatch feed for the roads you're driving, paired with
+          the weather when each was reported. Unofficial and incomplete.
         </p>
       </div>
 
@@ -71,7 +69,7 @@ export function IncidentsSection({ journey }: Props) {
         </p>
       )}
       {result.phase === 'ok' && result.data.count === 0 && (
-        <p className="route-hint">No live-collected collisions on these roads right now.</p>
+        <p className="route-hint">No live collisions reported on your route right now.</p>
       )}
       {result.phase === 'ok' && result.data.count > 0 && (
         <div className="incident-grid">

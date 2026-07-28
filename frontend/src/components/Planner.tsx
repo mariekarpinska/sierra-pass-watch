@@ -95,9 +95,10 @@ export function Planner({ onPlan }: Props) {
         <span className="kicker">Set your line</span>
         <h2>Where are you headed?</h2>
         <p className="sub">
-          Pick where you are starting and where you are going, anywhere in the range, and
-          when you are leaving. We'll trace the drive across whatever highways it takes and
-          pull the live forecast for the six hours from your departure.
+          Both points are towns inside the Sierra Nevada, because that's all this tool tracks.
+          Coming from the Bay Area, Sacramento, or LA? Pick the town closest to where you'll
+          enter the mountains. We'll trace your drive between the two points and pull the
+          forecast.
         </p>
       </div>
 

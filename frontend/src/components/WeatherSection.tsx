@@ -42,22 +42,15 @@ export function WeatherSection({ journey }: Props) {
     <section className="weather" ref={sectionRef}>
       <div className="section-head">
         <span className="kicker">Conditions along the way</span>
-        <h2>Forecast along your route</h2>
+        <h2>The forecast for your route, not just where you're going</h2>
         <p className="sub">
-          About {Math.round(journey.totalMiles)} mi, {driveLabel(journey.totalMinutes)}
-          {via && <> via {via}</>}. Conditions for the six hours from your departure (
-          {departureLabel(journey.departureUtc)}), broken out by location so you can see where the
-          drive changes character. Note: conditions in the Sierra shift in an instant. Always check
-          official sources and use your own judgement.
+          Mountain weather doesn't travel with you. It can be clear in the foothills and snowing
+          at the pass an hour later, which is why checking your destination's forecast isn't
+          enough. Below: about {Math.round(journey.totalMiles)} mi, {driveLabel(journey.totalMinutes)}
+          {via && <> via {via}</>}, with conditions for the six hours from your departure (
+          {departureLabel(journey.departureUtc)}), town by town. Conditions in the Sierra shift
+          in an instant. Always check official sources and use your own judgement.
         </p>
-        {seasonalLegs.map((leg) => (
-          <p className="sub" key={leg.id} role="alert">
-            <strong>
-              {leg.name} ({leg.id}) is a seasonal pass
-            </strong>{' '}
-            — {leg.note}. Check Caltrans road conditions before you go.
-          </p>
-        ))}
       </div>
       <div className="weather-grid">
         {cards.map((c, pos) => {
@@ -93,6 +86,18 @@ export function WeatherSection({ journey }: Props) {
           )
         })}
       </div>
+      {seasonalLegs.length > 0 && (
+        <div className="section-head">
+          {seasonalLegs.map((leg) => (
+            <p className="sub" key={leg.id} role="alert">
+              <strong>
+                {leg.name} ({leg.id}) is a seasonal pass:
+              </strong>{' '}
+              {leg.note}. Check Caltrans road conditions before you go.
+            </p>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

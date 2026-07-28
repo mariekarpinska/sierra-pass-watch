@@ -289,6 +289,18 @@ def in_sierra(lat: float, lon: float) -> bool:
     return point_in_ring(lat, lon, _buffered_ring())
 
 
+def sierra_outline() -> list[list[float]]:
+    """The buffered range outline as [lon, lat] points.
+
+    This is the exact boundary crashes are kept within (in_sierra), so a map
+    that draws it can honestly call it the coverage area: every stored crash
+    sits inside it. The frontend keeps a [lat, lon] copy
+    (frontend/src/data/sierra-outline.json); a pipeline test pins the copy to
+    this function so the two cannot drift.
+    """
+    return _buffered_ring()
+
+
 def sierra_bbox() -> tuple[float, float, float, float]:
     """(min_lon, max_lon, min_lat, max_lat) of the buffered ring — fast prefilter."""
     ring = _buffered_ring()

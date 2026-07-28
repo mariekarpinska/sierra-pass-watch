@@ -116,11 +116,6 @@ export function RouteOverview({ journey }: Props) {
             </div>
           ))}
         </div>
-        <p className="overview-note">
-          The line is the road your drive follows, and only the miles it follows. Everything on
-          this page — the forecast above, the history below — is matched to <em>this</em> drive
-          only.
-        </p>
         {pathState.phase === 'error' && (
           <p className="route-hint">
             The road line could not be loaded right now; the stops still mark the drive.
