@@ -34,7 +34,7 @@ from pathlib import Path
 from pipeline.fetch import get_json
 from pipeline.geo import cumulative_miles, point_at_measure, project_to_polyline
 from pipeline.polylines import BUFFER_MILES
-from pipeline.routes import ROUTES, TOWN_ELEVATIONS_FT, town_slug
+from pipeline.routes import RESORTS, ROUTES, TOWN_ELEVATIONS_FT, town_slug
 
 log = logging.getLogger(__name__)
 
@@ -64,9 +64,9 @@ THROTTLE_SECONDS = 0.3
 
 
 def unique_towns() -> dict[str, dict]:
-    """Every catalogue town once, keyed by slug (junction towns collapse to
-    one), each with its elevation (a KeyError here means a town was added to
-    the catalogue without one)."""
+    """Every catalogue town and resort once, keyed by slug (junction towns
+    collapse to one), each with its elevation (a KeyError here means one was
+    added to the catalogue without an elevation)."""
     towns: dict[str, dict] = {}
     for route in ROUTES:
         for name, lat, lon in route["towns"]:
@@ -76,16 +76,29 @@ def unique_towns() -> dict[str, dict]:
                 {"name": name, "lat": lat, "lon": lon,
                  "elevationFt": TOWN_ELEVATIONS_FT[slug]},
             )
+    for resort in RESORTS:
+        slug = town_slug(resort["name"])
+        towns.setdefault(
+            slug,
+            {"name": resort["name"], "lat": resort["lat"], "lon": resort["lon"],
+             "elevationFt": TOWN_ELEVATIONS_FT[slug]},
+        )
     return towns
 
 
 def _roads_of(slug: str) -> set[str]:
-    """Every catalogue route this town sits on (junction towns sit on two)."""
-    return {
+    """Every catalogue route this town or resort sits on."""
+    roads = {
         route["id"]
         for route in ROUTES
         if any(town_slug(name) == slug for name, _, _ in route["towns"])
     }
+    roads |= {
+        resort["route_id"]
+        for resort in RESORTS
+        if town_slug(resort["name"]) == slug
+    }
+    return roads
 
 
 POLYLINES_FILE = Path(__file__).parents[1] / "shared" / "route-polylines.json"

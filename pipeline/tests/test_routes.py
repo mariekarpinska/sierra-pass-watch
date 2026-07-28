@@ -3,8 +3,11 @@ from __future__ import annotations
 import pytest
 
 from pipeline.routes import (
+    RESORTS,
+    ROUTE_BY_ID,
     ROUTES,
     SEGMENTS,
+    TOWN_ELEVATIONS_FT,
     in_sierra,
     parse_direction,
     parse_route,
@@ -15,7 +18,33 @@ from pipeline.routes import (
 
 def test_catalogue_covers_the_full_sierra() -> None:
     assert len(ROUTES) == 24
-    assert len(SEGMENTS) == sum(len(r["towns"]) for r in ROUTES)
+    assert len(SEGMENTS) == sum(len(r["towns"]) for r in ROUTES) + len(RESORTS)
+
+
+def test_every_resort_hangs_off_a_catalogue_route() -> None:
+    for resort in RESORTS:
+        assert resort["route_id"] in ROUTE_BY_ID, resort["name"]
+
+
+def test_every_resort_has_an_elevation() -> None:
+    for resort in RESORTS:
+        assert town_slug(resort["name"]) in TOWN_ELEVATIONS_FT, resort["name"]
+
+
+def test_resort_slugs_do_not_collide_with_town_slugs() -> None:
+    # unique_towns keeps the first entry per slug, so a resort whose slug
+    # matched a town's would silently vanish from the picker. Keep the two
+    # namespaces disjoint so that loss is a loud failure instead.
+    town_slugs = {town_slug(name) for route in ROUTES for name, _, _ in route["towns"]}
+    resort_slugs = [town_slug(resort["name"]) for resort in RESORTS]
+    assert len(resort_slugs) == len(set(resort_slugs)), "duplicate resort slug"
+    assert not town_slugs & set(resort_slugs)
+
+
+def test_resorts_become_ingestion_waypoints() -> None:
+    ids = {segment["segment_id"] for segment in SEGMENTS}
+    assert "SR-89:palisades-tahoe" in ids
+    assert "SR-158:june-mountain" in ids
 
 
 def test_segment_ids_are_unique_and_contract_shaped() -> None:

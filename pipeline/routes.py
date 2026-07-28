@@ -113,6 +113,25 @@ ROUTES: list[dict] = [
 
 ROUTE_BY_ID = {r["id"]: r for r in ROUTES}
 
+# ---------------------------------------------------------------------------
+# Ski resorts - waypoints that do not shape the road
+#   Resorts are pickable destinations with their own forecast waypoint,
+#   anchored to the tracked highway that reaches them. They are kept out of
+#   the routes' towns lists on purpose: most base areas sit a mile or two off
+#   the highway, and a polyline routed through them would bend the road's
+#   geometry - and with it every crash's mile position (ADR-0014).
+# ---------------------------------------------------------------------------
+RESORTS: list[dict] = [
+    {"route_id": "I-80", "name": "Sugar Bowl", "lat": 39.3003, "lon": -120.3440},
+    {"route_id": "US-50", "name": "Sierra-at-Tahoe", "lat": 38.8004, "lon": -120.0808},
+    {"route_id": "US-50", "name": "Heavenly", "lat": 38.9349, "lon": -119.9403},
+    {"route_id": "SR-89", "name": "Palisades Tahoe", "lat": 39.1966, "lon": -120.2345},
+    {"route_id": "SR-267", "name": "Northstar California", "lat": 39.2766, "lon": -120.1224},
+    {"route_id": "SR-108", "name": "Dodge Ridge", "lat": 38.1895, "lon": -119.9560},
+    {"route_id": "SR-168W", "name": "China Peak", "lat": 37.2356, "lon": -119.1557},
+    {"route_id": "SR-158", "name": "June Mountain", "lat": 37.7648, "lon": -119.0908},
+]
+
 
 def town_slug(name: str) -> str:
     """"Donner Summit" → "donner-summit" — must match the frontend's townSlug."""
@@ -178,12 +197,21 @@ TOWN_ELEVATIONS_FT: dict[str, int] = {
     "south-lake": 10049,
     "mammoth-lakes": 7900,
     "june-lake": 7848,
+    "sugar-bowl": 7159,
+    "sierra-at-tahoe": 7303,
+    "heavenly": 6627,
+    "palisades-tahoe": 6234,
+    "northstar-california": 6358,
+    "dodge-ridge": 6578,
+    "china-peak": 7028,
+    "june-mountain": 7776,
 }
 
 
 def build_segments() -> list[dict]:
-    """One ingestion waypoint per (route, town), with contract-format ids."""
-    return [
+    """One ingestion waypoint per (route, town) and per resort, with
+    contract-format ids."""
+    waypoints = [
         {
             "segment_id": f"{route['id']}:{town_slug(town_name)}",
             "segment_name": town_name,
@@ -194,6 +222,17 @@ def build_segments() -> list[dict]:
         for route in ROUTES
         for town_name, lat, lon in route["towns"]
     ]
+    waypoints += [
+        {
+            "segment_id": f"{resort['route_id']}:{town_slug(resort['name'])}",
+            "segment_name": resort["name"],
+            "route_id": resort["route_id"],
+            "lat": resort["lat"],
+            "lon": resort["lon"],
+        }
+        for resort in RESORTS
+    ]
+    return waypoints
 
 
 SEGMENTS: list[dict] = build_segments()

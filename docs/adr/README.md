@@ -22,3 +22,4 @@ Alternatives considered / Consequences**.
 | [0011](0011-deployment-and-cicd.md) | Deployment & CI/CD: AWS, OIDC, scheduled batch ingestion | Accepted |
 | [0012](0012-direct-poll-ingestion.md) | Direct-poll ingestion: no broker | Accepted |
 | [0013](0013-full-drive-coverage.md) | Full-drive coverage: polylines span the driven road | Accepted |
+| [0014](0014-resort-waypoints.md) | Ski resorts: waypoints that do not shape the road | Accepted |
