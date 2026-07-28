@@ -51,6 +51,11 @@ new waypoints only need their weather history backfilled once.
 
 - Eight resorts become pickable with their own forecast cards. The town
   directory grows to 60 entries, the journey build to 1,770 pairs.
+- Resorts within the 2.5 mile on-route buffer also join journeys that pass
+  them: Colfax to Truckee now includes a Sugar Bowl stop, and Placerville to
+  South Lake Tahoe gained Sierra-at-Tahoe and Heavenly. That adds forecast
+  detail at real mountain elevations, and one more forecast fetch per added
+  stop on those journeys. Intended.
 - A resort within the 2.5 mile on-route buffer anchors its road's forecast
   legs like a town. Dodge Ridge and China Peak sit farther from their roads'
   polylines than that, so their roads' stretches take the journey's fallback
