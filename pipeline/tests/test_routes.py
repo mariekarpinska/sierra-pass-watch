@@ -3,8 +3,11 @@ from __future__ import annotations
 import pytest
 
 from pipeline.routes import (
+    RESORTS,
+    ROUTE_BY_ID,
     ROUTES,
     SEGMENTS,
+    TOWN_ELEVATIONS_FT,
     in_sierra,
     parse_direction,
     parse_route,
@@ -15,7 +18,23 @@ from pipeline.routes import (
 
 def test_catalogue_covers_the_full_sierra() -> None:
     assert len(ROUTES) == 24
-    assert len(SEGMENTS) == sum(len(r["towns"]) for r in ROUTES)
+    assert len(SEGMENTS) == sum(len(r["towns"]) for r in ROUTES) + len(RESORTS)
+
+
+def test_every_resort_hangs_off_a_catalogue_route() -> None:
+    for resort in RESORTS:
+        assert resort["route_id"] in ROUTE_BY_ID, resort["name"]
+
+
+def test_every_resort_has_an_elevation() -> None:
+    for resort in RESORTS:
+        assert town_slug(resort["name"]) in TOWN_ELEVATIONS_FT, resort["name"]
+
+
+def test_resorts_become_ingestion_waypoints() -> None:
+    ids = {segment["segment_id"] for segment in SEGMENTS}
+    assert "SR-89:palisades-tahoe" in ids
+    assert "SR-158:june-mountain" in ids
 
 
 def test_segment_ids_are_unique_and_contract_shaped() -> None:

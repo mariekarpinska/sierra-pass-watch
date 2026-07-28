@@ -103,6 +103,11 @@ class TestSelection:
         via = travelled_roads(crossing, ["june-lake", "mammoth-lakes"], unique_towns(), geometry_for=fake)
         assert "US-395" not in via
 
+    def test_a_resort_journey_names_the_resorts_road(self) -> None:
+        # Palisades Tahoe is a resort waypoint on SR-89, not a catalogue town;
+        # a Truckee to Palisades trip must still name the road that reaches it.
+        assert routes_for(["truckee", "palisades-tahoe"], unique_towns()) == ["SR-89"]
+
     def test_routes_for_names_the_highways_in_travel_order(self) -> None:
         # The classic crossing: I-80 to Truckee, SR-89 down the west shore,
         # US-50 into South Lake Tahoe. Tahoe City sits on two roads (SR-28 and
