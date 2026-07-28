@@ -31,6 +31,16 @@ def test_every_resort_has_an_elevation() -> None:
         assert town_slug(resort["name"]) in TOWN_ELEVATIONS_FT, resort["name"]
 
 
+def test_resort_slugs_do_not_collide_with_town_slugs() -> None:
+    # unique_towns keeps the first entry per slug, so a resort whose slug
+    # matched a town's would silently vanish from the picker. Keep the two
+    # namespaces disjoint so that loss is a loud failure instead.
+    town_slugs = {town_slug(name) for route in ROUTES for name, _, _ in route["towns"]}
+    resort_slugs = [town_slug(resort["name"]) for resort in RESORTS]
+    assert len(resort_slugs) == len(set(resort_slugs)), "duplicate resort slug"
+    assert not town_slugs & set(resort_slugs)
+
+
 def test_resorts_become_ingestion_waypoints() -> None:
     ids = {segment["segment_id"] for segment in SEGMENTS}
     assert "SR-89:palisades-tahoe" in ids
