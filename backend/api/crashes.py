@@ -289,9 +289,20 @@ class PostgresCrashHistoryStore:
         self._schema = sql.Identifier(settings.warehouse_schema)
         # min_size=1 keeps one warm connection once opened; max_size=4 is
         # plenty for a read-only endpoint at this traffic. timeout is how long
-        # a request waits for a connection before failing (the generic 500).
+        # a request waits for a connection before failing (the generic 500):
+        # long enough to ride out a serverless Postgres resuming from idle,
+        # which takes several seconds and used to 500 the first request of the
+        # day under the old 5-second limit. check validates each connection as
+        # it is handed out — on Lambda the process is frozen between requests,
+        # long enough for the server to drop the pooled connection, and the
+        # check is what turns that into a quiet reconnect instead of an error.
         self._pool = ConnectionPool(
-            settings.postgres_dsn, min_size=1, max_size=4, timeout=5, open=False
+            settings.postgres_dsn,
+            min_size=1,
+            max_size=4,
+            timeout=15,
+            check=ConnectionPool.check_connection,
+            open=False,
         )
         self._opened = False
         self._open_lock = threading.Lock()

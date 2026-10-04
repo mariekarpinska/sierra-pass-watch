@@ -29,6 +29,10 @@ dependencies = [
     # its connection pool. Same driver family the pipeline writes with.
     "psycopg[binary]>=3.2",
     "psycopg-pool>=3.2",
+    # One SSM read at startup on Lambda, where DATABASE_URL lives in a
+    # SecureString parameter that cannot be injected as an env var (config.py,
+    # resolve_database_url). Imported lazily, so it costs nothing elsewhere.
+    "boto3>=1.35",
     # The regime classifier lives in the pipeline package, so ONE
     # implementation labels forecasts, live readings and crash history.
     # Monorepo-local: install the repo root first (`pip install -e ..`).

@@ -22,14 +22,14 @@ separately ([deploy.yml](../.github/workflows/deploy.yml) and
           │                                                               │
   push to main ─▶ deploy.yml                     clock (daily) ─▶ ingest.yml
           │           │                                               │    │
-          │           ├─ build API image ─▶ ECR ─▶ App Runner         │    │
+          │           ├─ build API image ─▶ ECR ─▶ Lambda             │    │
           │           └─ build site ─▶ S3 ─▶ CloudFront               │    │
           │                                                           │    │
           └───────────────────────────────────────────────────────────────┘
                                       │                               │
                                       ▼                               ▼
                              users hit CloudFront            weather refresh +
-                             (site) → App Runner (API)       dbt build → Postgres
+                             (site) → Lambda (API)           dbt build → Postgres
                                                                      │
                                                                      ▼
                                                             Neon (Postgres) today,
@@ -188,8 +188,8 @@ protection rules** for `main`:
   enforced by GitHub, and the deploy pipeline inherits that guarantee for free.
 
 The deploy role's permissions are also deliberately tiny (see the deploy role in
-`infra/cdk/lib/sierra-pass-watch-stack.ts`): push to *this one* image repo, redeploy
-*this one* service, write *this one* bucket,
+`infra/cdk/lib/sierra-pass-watch-stack.ts`): push to *this one* image repo, update
+the code of *this one* function, write *this one* bucket,
 clear *this one* CDN. Even in the worst case, a deploy run can't touch anything
 else in the account.
 
@@ -229,9 +229,12 @@ this choice).
 
 - **CloudFront + S3 (frontend):** pennies. Static files and a cheap CDN tier
   (`PriceClass_100`).
-- **App Runner (backend):** the one real always-on cost — a small container that
-  stays warm. Smallest size (0.25 vCPU / 0.5 GB). Roughly a few dollars a month
-  at idle; more only if traffic grows.
+- **Lambda (backend):** effectively nothing. The API bills per request, not per
+  provisioned hour, and this site's traffic sits deep inside the free tier.
+  (It ran on App Runner before — a small always-warm container at a few dollars
+  a month even at idle — until [ADR-0015](adr/0015-lambda-backend.md) moved it.)
+  The trade: a request that lands on a cold function waits a few extra seconds
+  while it starts.
 - **Neon (database):** free tier today.
 - **GitHub Actions (deploy + ingest):** free for a public repo; the daily ingest
   job runs for about a minute.

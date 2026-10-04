@@ -1,13 +1,26 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
+import { setWorkerUrl } from 'maplibre-gl'
+// MapLibre does its tile parsing in a web worker it spawns from a URL inside
+// its own package — a URL the bundler never emits, so left alone the worker
+// 404s and the basemap stays blank. `?worker&url` has Vite bundle that worker
+// file (with its imports) as a real worker chunk and hand back its URL.
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+// Side-effect import: registers L.maplibreGL(), the Leaflet layer that renders
+// a MapLibre vector basemap underneath ordinary Leaflet overlays.
+import '@maplibre/maplibre-gl-leaflet'
 
-/* Shared CARTO dark basemap for every map on the site. */
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-const TILE_OPTS: L.TileLayerOptions = {
-  attribution: '&copy; OpenStreetMap &copy; CARTO',
-  subdomains: 'abcd',
-  maxZoom: 16,
-}
+setWorkerUrl(maplibreWorkerUrl)
+
+/*
+  Shared dark basemap for every map on the site: OpenFreeMap's dark style,
+  rendered as vector tiles by MapLibre inside a Leaflet layer. Keyless on
+  purpose — CARTO's raster basemaps (the previous provider) now watermark
+  every tile with "API KEY REQUIRED" unless you hold a platform account, and
+  this project runs entirely on keyless public sources. Polylines, markers and
+  popups stay plain Leaflet; only the base layer is vector.
+*/
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark'
 
 interface Options {
   /* Passed once, when the map is first created. */
@@ -38,8 +51,10 @@ export function useLeafletMap({ mapOptions, deps, draw }: Options) {
   useEffect(() => {
     if (!mapEl.current) return
     if (!mapRef.current) {
-      const map = L.map(mapEl.current, mapOptions)
-      L.tileLayer(TILE_URL, TILE_OPTS).addTo(map)
+      const map = L.map(mapEl.current, { maxZoom: 16, ...mapOptions })
+      // Attribution comes from the style itself (OpenFreeMap / OpenMapTiles /
+      // OpenStreetMap); the layer passes it through to Leaflet's control.
+      L.maplibreGL({ style: STYLE_URL }).addTo(map)
       mapRef.current = map
       // Fires once after the container is laid out, then on every resize.
       observerRef.current = new ResizeObserver(() => map.invalidateSize())

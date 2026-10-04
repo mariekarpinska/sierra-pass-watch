@@ -45,6 +45,14 @@ class Settings(BaseSettings):
     # (.env.example), so one local setup serves the whole stack. A full
     # DATABASE_URL, when set, wins over the parts (same rule as the pipeline).
     database_url: str | None = None
+
+    # Name of the SSM SecureString parameter holding DATABASE_URL, for Lambda:
+    # a Lambda environment variable cannot be populated from a SecureString at
+    # deploy time (CloudFormation refuses to resolve one into a plaintext env
+    # var), so the CDK stack passes the parameter's NAME and the app fetches
+    # the value itself, once, at startup (resolve_database_url). Unset
+    # everywhere else; DATABASE_URL, when present, wins.
+    database_url_ssm_parameter: str | None = None
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     postgres_user: str = "app"
@@ -63,8 +71,8 @@ class Settings(BaseSettings):
         127.0.0.1, and Docker publishes Postgres on 127.0.0.1 only. Without a
         timeout a stuck attempt on the dead address hangs the pool's worker
         forever; with one it fails over to the address that answers. It must
-        stay well under the pool's 5-second acquire timeout (crashes.py), so
-        the failover finishes before the waiting request gives up.
+        stay well under the pool's acquire timeout (crashes.py), so the
+        failover finishes before the waiting request gives up.
         """
         if self.database_url:
             return self.database_url
@@ -73,3 +81,21 @@ class Settings(BaseSettings):
             f"user={self.postgres_user} password={self.postgres_password} "
             f"dbname={self.postgres_db} connect_timeout=2"
         )
+
+
+def resolve_database_url(settings: Settings) -> None:
+    """Fill settings.database_url from SSM when only the parameter name is set.
+
+    Called once in create_app (main.py), before anything reads postgres_dsn.
+    boto3 is imported here, not at module top, so only the deployment that
+    actually takes this path (Lambda, which always has boto3 credentials in
+    its environment) pays for the import; local dev and the tests never do.
+    """
+    if settings.database_url or not settings.database_url_ssm_parameter:
+        return
+    import boto3
+
+    ssm = boto3.client("ssm")
+    settings.database_url = ssm.get_parameter(
+        Name=settings.database_url_ssm_parameter, WithDecryption=True
+    )["Parameter"]["Value"]

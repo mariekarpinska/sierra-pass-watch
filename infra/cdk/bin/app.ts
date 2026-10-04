@@ -3,7 +3,7 @@
 // two stacks:
 //   1. SierraPassWatchRegistry — the ECR image registry, on its own so it can be
 //      created (and an image pushed to it) BEFORE the app that pulls that image.
-//   2. SierraPassWatch        — everything else: the OIDC deploy role, the App Runner
+//   2. SierraPassWatch        — everything else: the OIDC deploy role, the Lambda
 //      backend, and the S3 + CloudFront frontend.
 // See infra/cdk/README.md for the deploy order and why it's split this way.
 import * as cdk from 'aws-cdk-lib';
@@ -76,5 +76,5 @@ new SierraPassWatchStack(app, 'SierraPassWatch', {
   // Needed only to read the us-east-1 certificate from this us-west-2 stack.
   crossRegionReferences: domainNames !== undefined,
   env,
-  description: 'Sierra Pass Watch: OIDC deploy role, App Runner backend, S3 + CloudFront frontend.',
+  description: 'Sierra Pass Watch: OIDC deploy role, Lambda backend, S3 + CloudFront frontend.',
 });

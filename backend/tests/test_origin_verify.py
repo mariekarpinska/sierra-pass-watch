@@ -1,8 +1,8 @@
 """The origin-verify middleware: the cost guard that pins the API's cheap path
 to the CDN. With ORIGIN_VERIFY_SECRET set, only requests carrying the CDN's
-X-Origin-Verify header get through; /api/health stays open for App Runner's
-health checker; and with the setting unset (local dev, this suite's default
-client) nothing changes at all."""
+X-Origin-Verify header get through; /api/health stays open for direct probes
+(the Lambda Web Adapter's readiness check); and with the setting unset (local
+dev, this suite's default client) nothing changes at all."""
 from __future__ import annotations
 
 import pytest
@@ -38,8 +38,9 @@ def test_wrong_secret_is_rejected(guarded_client) -> None:
 
 
 def test_health_stays_open_without_secret(guarded_client) -> None:
-    # App Runner's health checker calls the origin directly and can never send
-    # the CDN header; a guarded health check would take the whole service down.
+    # The Lambda Web Adapter's readiness probe calls the app directly and can
+    # never send the CDN header; a guarded health check would stop the
+    # function from ever reporting ready.
     response = guarded_client.get("/api/health")
     assert response.status_code == 200
 

@@ -5,7 +5,7 @@ import * as ecr from 'aws-cdk-lib/aws-ecr';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
-import * as apprunner from 'aws-cdk-lib/aws-apprunner';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 
@@ -29,8 +29,8 @@ export interface SierraPassWatchStackProps extends cdk.StackProps {
 }
 
 // Everything except the registry: the frontend (S3 + CloudFront), the backend
-// (App Runner), and the GitHub OIDC deploy role. Plain-English background —
-// why AWS, why App Runner, how OIDC works — is in docs/deployment.md.
+// (Lambda), and the GitHub OIDC deploy role. Plain-English background —
+// why AWS, why Lambda, how OIDC works — is in docs/deployment.md.
 export class SierraPassWatchStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: SierraPassWatchStackProps) {
     super(scope, id, props);
@@ -104,106 +104,96 @@ export class SierraPassWatchStack extends cdk.Stack {
     // A random string in a plain SSM parameter (`aws ssm put-parameter --name
     // /<project>/origin_verify --type String --value "$(openssl rand -hex 32)"`).
     // CloudFront sends it to the backend on every /api/* request, and the
-    // backend rejects requests without it (backend/api/middleware.py) — so a
-    // flood aimed at the public App Runner URL gets ~100-byte 403s instead of
-    // full JSON, and can't run up egress costs. A cost guard, not auth, so a
+    // backend rejects requests without it (backend/api/middleware.py). With
+    // the function URL also requiring CloudFront's IAM signature (OAC, below)
+    // this is now the second of two layers, kept because it costs nothing and
+    // covers any path that bypasses the first. A cost guard, not auth, so a
     // plain (non-secure) parameter is fine — and CloudFront custom headers
     // can't resolve SecureStrings anyway.
     const originVerifySecret = ssm.StringParameter.valueForStringParameter(
       this, `/${project}/origin_verify`,
     );
 
-    // --- Backend: FastAPI container on App Runner ---
-    // App Runner's L2 construct is still an alpha module, so this uses the
-    // stable L1 CfnService. Everything else on this stack is L2.
-    const ecrAccessRole = new iam.Role(this, 'AppRunnerEcrAccessRole', {
-      assumedBy: new iam.ServicePrincipal('build.apprunner.amazonaws.com'),
-      managedPolicies: [
-        iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AWSAppRunnerServicePolicyForECRAccess'),
-      ],
+    // --- Backend: the FastAPI container on Lambda ---
+    // The same image App Runner used to run, with the Lambda Web Adapter baked
+    // in (backend/Dockerfile) to translate invocations into HTTP. Lambda bills
+    // per request instead of per provisioned hour, and this site's traffic is
+    // nowhere near where that flips — so the always-on App Runner instance
+    // (~$5+/month idle) becomes approximately $0. The trade: a rarely-hit
+    // cold start of a few seconds instead of an always-warm container.
+    //
+    // CloudFormation resolves :latest to a digest at deploy time; day-to-day
+    // deploys bypass this entirely — the deploy workflow points the function
+    // at each new image by tag (aws lambda update-function-code).
+    const backendFn = new lambda.DockerImageFunction(this, 'BackendFn', {
+      functionName: `${project}-backend`,
+      code: lambda.DockerImageCode.fromEcr(backendRepo, { tagOrDigest: 'latest' }),
+      architecture: lambda.Architecture.X86_64, // what the GitHub runner builds
+      memorySize: 512, // MB — same footprint the App Runner instance had
+      timeout: cdk.Duration.seconds(30), // matches CloudFront's origin read timeout
+      environment: {
+        // The frontend is served same-origin through CloudFront, so this list
+        // is a transition aid only (see frontendOrigins above). config.py
+        // expects a JSON list, never "*".
+        CORS_ALLOWED_ORIGINS: JSON.stringify(frontendOrigins),
+        // The cost guard's shared secret (see originVerifySecret above).
+        ORIGIN_VERIFY_SECRET: originVerifySecret,
+        // Lambda env vars can't be populated from a SecureString, so the app
+        // gets the parameter's NAME and reads the value itself at startup
+        // (backend/api/config.py, resolve_database_url). The secret never
+        // appears in the template or the image.
+        DATABASE_URL_SSM_PARAMETER: dbUrlParamName,
+      },
+      // Cost ceiling, same idea as App Runner's 3-instance cap: a request
+      // flood that makes it past the CDN can occupy at most this many
+      // concurrent executions, bounding worst-case compute spend.
+      reservedConcurrentExecutions: 10,
     });
 
-    // What the running container may do: read the one database-URL parameter.
-    const instanceRole = new iam.Role(this, 'AppRunnerInstanceRole', {
-      assumedBy: new iam.ServicePrincipal('tasks.apprunner.amazonaws.com'),
-    });
-    instanceRole.addToPolicy(new iam.PolicyStatement({
-      actions: ['ssm:GetParameters'],
+    // What the running function may do beyond writing its own logs: read the
+    // one database-URL parameter (startup, see DATABASE_URL_SSM_PARAMETER).
+    backendFn.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['ssm:GetParameter'],
       resources: [dbUrlParamArn],
     }));
 
-    // Cost ceiling: App Runner's default autoscaling allows up to 25 instances,
-    // which a request flood would happily reach and bill for. 3 instances at
-    // 100 concurrent requests each is far more than this site needs, and caps
-    // the worst-case compute spend at ~$10/week instead of ~$82/week.
-    const autoScaling = new apprunner.CfnAutoScalingConfiguration(this, 'BackendAutoScaling', {
-      autoScalingConfigurationName: `${project}-backend`,
-      minSize: 1,
-      maxSize: 3,
-      maxConcurrency: 100,
-    });
-
-    const backend = new apprunner.CfnService(this, 'Backend', {
-      serviceName: `${project}-backend`,
-      autoScalingConfigurationArn: autoScaling.attrAutoScalingConfigurationArn,
-      sourceConfiguration: {
-        autoDeploymentsEnabled: false,
-        authenticationConfiguration: { accessRoleArn: ecrAccessRole.roleArn },
-        imageRepository: {
-          imageIdentifier: `${backendRepo.repositoryUri}:latest`,
-          imageRepositoryType: 'ECR',
-          imageConfiguration: {
-            port: '8080',
-            // The frontend is a different origin (CloudFront), so the browser
-            // needs the API to allow it explicitly. config.py expects a JSON
-            // list, never "*".
-            runtimeEnvironmentVariables: [
-              { name: 'CORS_ALLOWED_ORIGINS', value: JSON.stringify(frontendOrigins) },
-              // The cost guard's shared secret (see originVerifySecret above).
-              { name: 'ORIGIN_VERIFY_SECRET', value: originVerifySecret },
-            ],
-            // App Runner injects this from SSM at runtime; the value never
-            // appears in the template or the image.
-            runtimeEnvironmentSecrets: [
-              { name: 'DATABASE_URL', value: dbUrlParamArn },
-            ],
-          },
-        },
-      },
-      instanceConfiguration: {
-        cpu: '256', // 0.25 vCPU — the smallest/cheapest
-        memory: '512', // MB
-        instanceRoleArn: instanceRole.roleArn,
-      },
-      // App Runner restarts the container if this stops returning 200.
-      healthCheckConfiguration: {
-        protocol: 'HTTP',
-        path: '/api/health',
-        interval: 10,
-        timeout: 5,
-        healthyThreshold: 1,
-        unhealthyThreshold: 5,
-      },
+    // The function's HTTPS endpoint, for CloudFront only: IAM auth means an
+    // unsigned direct request is rejected by the Lambda service before the
+    // function runs (and before anything is billed). CloudFront signs its
+    // origin requests via the Origin Access Control attached below.
+    const backendUrl = backendFn.addFunctionUrl({
+      authType: lambda.FunctionUrlAuthType.AWS_IAM,
     });
 
     // --- Route the API through the CDN: /api/* on the site's own origin ---
-    // The browser calls /api same-origin (no CORS needed), CloudFront forwards
-    // to App Runner with the origin secret attached, and the flat-rate plan's
-    // WAF fronts all of it. The SPA errorResponses above rewrite only 403 to
-    // index.html, not 404. A request that reaches the API through the CDN always
-    // carries the origin secret, so the API never answers it with a 403 — the
-    // only 403s that rule catches are missing S3 keys. That leaves every API
-    // error, including its 404 for an unknown town, to pass through unchanged.
-    distribution.addBehavior('/api/*', new origins.HttpOrigin(backend.attrServiceUrl, {
-      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
+    // The browser calls /api same-origin (no CORS needed), CloudFront signs
+    // the request for the function URL (OAC) and attaches the origin secret,
+    // and the flat-rate plan's WAF fronts all of it. The SPA errorResponses
+    // above rewrite only 403 to index.html, not 404. A request that reaches
+    // the API through the CDN always carries the origin secret, so the API
+    // never answers it with a 403 — the only 403s that rule catches are
+    // missing S3 keys. That leaves every API error, including its 404 for an
+    // unknown town, to pass through unchanged.
+    //
+    // The origin request policy is explicit rather than the managed
+    // all-viewer-headers one: OAC puts its SigV4 signature in the
+    // Authorization header, so a policy that forwards the viewer's own
+    // Authorization header would collide with it and break the signing. The
+    // API needs exactly the query string and the client's correlation id.
+    const apiOriginRequestPolicy = new cloudfront.OriginRequestPolicy(this, 'ApiOriginRequest', {
+      comment: 'Query string + correlation id only; Authorization stays free for the OAC signature.',
+      queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.all(),
+      headerBehavior: cloudfront.OriginRequestHeaderBehavior.allowList('X-Correlation-Id'),
+      cookieBehavior: cloudfront.OriginRequestCookieBehavior.none(),
+    });
+
+    distribution.addBehavior('/api/*', origins.FunctionUrlOrigin.withOriginAccessControl(backendUrl, {
       customHeaders: { 'X-Origin-Verify': originVerifySecret },
     }), {
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      // Live data on every request: never cache, and forward query strings —
-      // but not the viewer's Host header, because App Runner routes on Host
-      // and must see its own domain, not sierrapasswatch.com.
+      // Live data on every request: never cache.
       cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-      originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+      originRequestPolicy: apiOriginRequestPolicy,
       allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
     });
 
@@ -238,13 +228,15 @@ export class SierraPassWatchStack extends cdk.Stack {
       }),
     });
 
-    // Least privilege: push the image, redeploy the service, write the bucket,
-    // clear the CDN — nothing else. The grant helpers generate scoped policies.
+    // Least privilege: push the image, point the function at it, write the
+    // bucket, clear the CDN — nothing else. The grant helpers generate scoped
+    // policies. GetFunction is what `aws lambda wait function-updated-v2`
+    // polls while the new image rolls out.
     backendRepo.grantPullPush(deployRole); // ECR push/pull + GetAuthorizationToken
     siteBucket.grantReadWrite(deployRole); // s3 sync --delete needs get/put/delete/list
     deployRole.addToPolicy(new iam.PolicyStatement({
-      actions: ['apprunner:StartDeployment', 'apprunner:DescribeService', 'apprunner:ListOperations'],
-      resources: [backend.attrServiceArn],
+      actions: ['lambda:UpdateFunctionCode', 'lambda:GetFunction'],
+      resources: [backendFn.functionArn],
     }));
     deployRole.addToPolicy(new iam.PolicyStatement({
       actions: ['cloudfront:CreateInvalidation'],
@@ -256,13 +248,13 @@ export class SierraPassWatchStack extends cdk.Stack {
       description: 'GitHub secret AWS_ROLE_ARN — the role a deploy run assumes via OIDC.',
       value: deployRole.roleArn,
     });
-    new cdk.CfnOutput(this, 'AppRunnerServiceArn', {
-      description: 'GitHub variable APPRUNNER_SERVICE_ARN — the service a deploy redeploys.',
-      value: backend.attrServiceArn,
+    new cdk.CfnOutput(this, 'BackendFunctionName', {
+      description: 'GitHub variable LAMBDA_FUNCTION_NAME — the function a deploy points at each new image.',
+      value: backendFn.functionName,
     });
-    new cdk.CfnOutput(this, 'AppRunnerServiceUrl', {
-      description: 'Public HTTPS URL of the backend API.',
-      value: `https://${backend.attrServiceUrl}`,
+    new cdk.CfnOutput(this, 'BackendFunctionUrl', {
+      description: 'The backend function URL (IAM-auth; only CloudFront can call it — use /api on the site).',
+      value: backendUrl.url,
     });
     new cdk.CfnOutput(this, 'FrontendBucketName', {
       description: 'GitHub variable FRONTEND_BUCKET — the built site is synced here.',

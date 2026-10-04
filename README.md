@@ -163,7 +163,7 @@ pytest                         # pipeline (add -m integration for Testcontainers
 
 ## Deploy & scheduled refresh
 
-The app deploys to AWS (S3 + CloudFront for the frontend, App Runner for the
+The app deploys to AWS (S3 + CloudFront for the frontend, Lambda for the
 API) on every push to `main`, using GitHub Actions with OIDC — no AWS keys are
 stored. A separate daily GitHub Actions cron refreshes the data with no machine
 left running. The plain-English "why" is in

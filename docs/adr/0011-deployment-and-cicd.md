@@ -42,6 +42,13 @@ other clouds (GCP, Azure) were weighed, and AWS won on consolidating the whole
 stack in one place. Within AWS, the backend host is the load-bearing
 sub-decision:
 
+> **Superseded by [ADR-0015](0015-lambda-backend.md) (2026-10-04):** the
+> backend now runs the same container image on **Lambda** (via the Lambda Web
+> Adapter, behind a function URL + CloudFront OAC). The always-warm App Runner
+> instance was the project's one real idle cost, and the adapter removed the
+> "Mangum + more moving parts" objection below. Everything else in this ADR
+> (AWS, CDK, OIDC, scheduled ingestion) stands.
+
 - **App Runner (chosen).** You hand it a container image and a port; it runs it,
   scales it, gives it HTTPS and a URL. No VPC, load balancer, cluster, or task
   definitions to wire by hand. At this size that is exactly the right amount of

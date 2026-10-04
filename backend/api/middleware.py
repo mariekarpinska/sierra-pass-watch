@@ -44,9 +44,9 @@ class CorrelationIdFilter(logging.Filter):
 
 ORIGIN_VERIFY_HEADER = "X-Origin-Verify"
 
-# App Runner's health checker calls this path directly, not through the CDN, so
-# it can never carry the secret. It stays open — it returns a tiny fixed body,
-# so it cannot be abused for data-transfer cost anyway.
+# Kept open so anything probing the service directly (the Lambda Web Adapter's
+# readiness check, a curl while debugging) can reach it without the secret. It
+# returns a tiny fixed body, so it cannot be abused for data-transfer cost.
 _HEALTH_PATH = "/api/health"
 
 
@@ -54,12 +54,16 @@ class OriginVerifyMiddleware:
     """ASGI middleware: reject requests that did not come through the CDN.
 
     CloudFront adds X-Origin-Verify: <secret> to every /api/* request it
-    forwards to this app (infra/cdk/lib/sierra-pass-watch-stack.ts). A request sent
-    straight to the App Runner URL lacks the header and gets a minimal 403 —
-    a ~100-byte response — so hammering the public service URL cannot run up
-    egress costs. This is a COST guard, not authentication: the API is public
-    either way; only the cheap path is pinned to the CDN (which has a
-    flat-rate plan and WAF rate limiting in front of it).
+    forwards to this app (infra/cdk/lib/sierra-pass-watch-stack.ts). A request
+    that reaches the app any other way lacks the header and gets a minimal
+    403 — a ~100-byte response — so hammering the service directly cannot run
+    up egress costs. On Lambda the function URL additionally requires IAM
+    auth (only CloudFront's Origin Access Control can sign for it), so a
+    direct request is normally rejected before the function even runs; this
+    middleware stays as the second layer, and as the whole guard anywhere
+    that outer layer doesn't exist. A COST guard, not authentication: the API
+    is public either way; only the cheap path is pinned to the CDN (which has
+    a flat-rate plan and WAF rate limiting in front of it).
     """
 
     def __init__(self, app: ASGIApp, secret: str) -> None:

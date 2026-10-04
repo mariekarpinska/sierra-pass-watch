@@ -24,7 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.catalog import RouteCatalog, get_catalog
-from api.config import Settings
+from api.config import Settings, resolve_database_url
 from api.crashes import (
     CrashHistoryStore,
     PostgresCrashHistoryStore,
@@ -98,6 +98,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the app. Using a factory (not a module-level app) lets each test
     build its own isolated instance and pass its own Settings."""
     settings = settings or Settings()
+    # On Lambda the database URL arrives as an SSM parameter NAME; swap in the
+    # value now, before anything derives a DSN from it. A no-op elsewhere.
+    resolve_database_url(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

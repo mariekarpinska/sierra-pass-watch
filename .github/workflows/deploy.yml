@@ -45,8 +45,9 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       # Build the API image from the repo root (the Dockerfile explains why the
-      # context is the whole repo) and tag it two ways: :latest for App Runner
-      # to pull, and :<commit sha> so every image traces back to its commit.
+      # context is the whole repo) and tag it two ways: :latest for the CDK
+      # stack's first deploy to pull, and :<commit sha> so every image traces
+      # back to its commit.
       - name: Build and push image
         env:
           ECR: ${{ secrets.ECR_REPOSITORY }}
@@ -55,9 +56,22 @@ jobs:
           docker push "$ECR:latest"
           docker push "$ECR:${{ github.sha }}"
 
-      # Tell App Runner to roll out the new :latest image.
-      - name: Trigger App Runner deployment
-        run: aws apprunner start-deployment --service-arn "${{ secrets.APPRUNNER_SERVICE_ARN }}"
+      # Point the Lambda function at the new image (by commit tag, so what is
+      # running is always traceable) and wait for the rollout to finish. If the
+      # function doesn't exist yet this run predates the Lambda cutover — the
+      # image is pushed either way, and `cdk deploy` creates the function from
+      # it (docs/deployment.md).
+      - name: Deploy to Lambda
+        env:
+          ECR: ${{ secrets.ECR_REPOSITORY }}
+          FUNCTION: ${{ vars.LAMBDA_FUNCTION_NAME }}
+        run: |
+          if aws lambda get-function --function-name "$FUNCTION" > /dev/null 2>&1; then
+            aws lambda update-function-code --function-name "$FUNCTION" --image-uri "$ECR:${{ github.sha }}"
+            aws lambda wait function-updated-v2 --function-name "$FUNCTION"
+          else
+            echo "::notice::Function $FUNCTION not found; image pushed, awaiting first cdk deploy."
+          fi
 
   frontend:
     runs-on: ubuntu-latest

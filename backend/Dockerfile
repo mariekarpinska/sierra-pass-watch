@@ -1,4 +1,4 @@
-# Backend container image for AWS App Runner.
+# Backend container image for AWS Lambda.
 #
 # Build from the REPO ROOT (build context = the whole repo), not from backend/,
 # because the API imports the monorepo-local `pipeline` package and reads data
@@ -11,7 +11,17 @@
 # required).
 FROM python:3.13-slim
 
-# PYTHONUNBUFFERED  — print logs the instant they happen, so App Runner's log
+# The Lambda Web Adapter: a Lambda extension that translates function
+# invocations into plain HTTP requests against the uvicorn server the CMD
+# starts. It is what lets this ordinary web-server image run on Lambda
+# unchanged — and because extensions only run inside Lambda, the same image
+# still works under plain `docker run` for local use.
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.0.1 /lambda-adapter /opt/extensions/lambda-adapter
+# Don't route traffic to uvicorn until it actually answers; the default
+# readiness probe path (/) would 404 here.
+ENV AWS_LWA_READINESS_CHECK_PATH=/api/health
+
+# PYTHONUNBUFFERED  — print logs the instant they happen, so the Lambda log
 #                     tail is live instead of showing nothing until a buffer fills.
 # PYTHONDONTWRITEBYTECODE — don't litter the image with .pyc files.
 # PIP_NO_CACHE_DIR  — don't keep pip's download cache in the image layer.
@@ -43,12 +53,12 @@ COPY shared/ ./shared/
 # lands on /app/shared, so point SHARED_DIR at it explicitly.
 ENV SHARED_DIR=/app/shared
 
-# App Runner sends request traffic to port 8080 by default. Bind 0.0.0.0 so the
-# platform can reach the container; 127.0.0.1 would refuse all outside traffic.
+# The adapter forwards each invocation to this port (it reads PORT too). Bind
+# 0.0.0.0 so the adapter can reach the server; 127.0.0.1 would refuse it.
 ENV PORT=8080
 EXPOSE 8080
 
-# One uvicorn worker per container on purpose: App Runner scales by starting
-# MORE CONTAINERS, not more in-process workers, so a single worker keeps each
-# container's memory small and its behaviour predictable.
+# One uvicorn worker per container on purpose: Lambda runs ONE request per
+# execution environment and scales by starting more of them, so extra workers
+# would only sit idle and widen the memory footprint.
 CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT} --no-server-header"]

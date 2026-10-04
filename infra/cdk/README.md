@@ -2,12 +2,13 @@
 
 This folder defines the whole Sierra Pass Watch cloud footprint as an **AWS CDK** app:
 the GitHub OIDC trust that lets deploys run without stored keys, an ECR registry,
-the App Runner service for the FastAPI backend, and an S3 + CloudFront site for
+the Lambda function for the FastAPI backend, and an S3 + CloudFront site for
 the React frontend.
 
-Plain-English background — why AWS, why App Runner, how OIDC works, why CDK — is
-in [docs/deployment.md](../../docs/deployment.md) and
-[ADR-0011](../../docs/adr/0011-deployment-and-cicd.md). This file is the runbook.
+Plain-English background — why AWS, why Lambda, how OIDC works, why CDK — is
+in [docs/deployment.md](../../docs/deployment.md),
+[ADR-0011](../../docs/adr/0011-deployment-and-cicd.md) and
+[ADR-0015](../../docs/adr/0015-lambda-backend.md). This file is the runbook.
 
 ## What you need first
 
@@ -23,8 +24,8 @@ npm install
 
 ## First-time setup (the order matters)
 
-App Runner can't be created until an image exists in ECR, so the registry is a
-separate stack: deploy it, push one image, then deploy the app.
+The backend function can't be created until an image exists in ECR, so the
+registry is a separate stack: deploy it, push one image, then deploy the app.
 
 ```powershell
 # 0. One-time per account/region: prepare the account for CDK.
@@ -38,7 +39,7 @@ aws ssm put-parameter --name "/sierra-pass-watch/database_url" --type SecureStri
 # 2. Create the registry FIRST.
 npx cdk deploy SierraPassWatchRegistry
 
-# 3. Push one backend image so App Runner has something to start. (Repo root.)
+# 3. Push one backend image so the function has something to run. (Repo root.)
 $REGION  = "us-west-2"
 $ACCOUNT = (aws sts get-caller-identity --query Account --output text)
 $ECR     = "$ACCOUNT.dkr.ecr.$REGION.amazonaws.com/sierra-pass-watch-backend"
@@ -46,7 +47,7 @@ aws ecr get-login-password --region $REGION | docker login --username AWS --pass
 docker build -f backend/Dockerfile -t "${ECR}:latest" .
 docker push "${ECR}:latest"
 
-# 4. Now deploy the rest (App Runner, S3, CloudFront, the OIDC role).
+# 4. Now deploy the rest (Lambda, S3, CloudFront, the OIDC role).
 npx cdk deploy SierraPassWatch
 ```
 
@@ -65,14 +66,14 @@ In the GitHub repo, **Settings → Secrets and variables → Actions**:
 | -------------------------- | ---------------------------- | -------- |
 | `GithubDeployRoleArn`      | `AWS_ROLE_ARN`               | Secret   |
 | `EcrRepositoryUri`         | `ECR_REPOSITORY`             | Secret   |
-| `AppRunnerServiceArn`      | `APPRUNNER_SERVICE_ARN`      | Secret   |
+| `BackendFunctionName`      | `LAMBDA_FUNCTION_NAME`       | Variable |
 | `FrontendBucketName`       | `FRONTEND_BUCKET`            | Secret   |
 | `CloudFrontDistributionId` | `CLOUDFRONT_DISTRIBUTION_ID` | Variable |
 | (your region, e.g. us-west-2) | `AWS_REGION`              | Variable |
 
-The middle three are secrets not because they grant access (they are only
+The secrets are secrets not because they grant access (they are only
 identifiers) but because they embed the AWS account id, and secrets are masked
-in the public Actions logs. The last two contain nothing identifying, so they
+in the public Actions logs. The others contain nothing identifying, so they
 stay readable variables.
 
 The scheduled ingestion workflow additionally needs the database URL as a secret
